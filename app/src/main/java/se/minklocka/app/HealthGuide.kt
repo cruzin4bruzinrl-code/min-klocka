@@ -66,8 +66,8 @@ fun HealthGuide(s: Stil, js: (String) -> Unit) {
                         color = if (part == i) p.onAcc else p.ink, fontFamily = p.font, fontSize = 14.sp, fontWeight = if (part == i) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
                 }
             }
-            AnimatedContent(part, Modifier.weight(1f), transitionSpec = { (fadeIn(tween(220)) + slideInHorizontally { if (targetState > initialState) it / 5 else -it / 5 }) togetherWith fadeOut(tween(120)) }, label = "del") { k ->
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            key(part) { val k = part
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
                     when (k) {
                         0 -> HowItWorks(p)
                         1 -> StepsPart(p)
@@ -193,7 +193,7 @@ private fun Scale(p: Pal, zones: List<Zone>, lo: Float, hi: Float, v: Float?, ti
         BoxWithConstraints(Modifier.fillMaxWidth().height(18.dp)) {
             ticks.forEach { t ->
                 val f = ((t - lo) / (hi - lo)).coerceIn(0f, 1f)
-                Text(fmtN(t), Modifier.offset(x = maxWidth * f - 16.dp).width(32.dp), color = p.dim, fontSize = 11.sp, textAlign = TextAlign.Center)
+                Text(fmtN(t), Modifier.offset(x = (maxWidth * f - 24.dp).coerceIn(0.dp, maxWidth - 48.dp)).width(48.dp), color = p.dim, fontSize = 11.sp, textAlign = TextAlign.Center)
             }
         }
         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
