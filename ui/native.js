@@ -29,7 +29,7 @@
   // när sidan behöver visa något eget (redigeraren, ett blad, en fråga) visas den ovanpå Android-delen
   let lastOv=null;
   // (inte under skickning: då visar Android-delen förloppet själv)
-  const ownUI=()=>{const t=document.getElementById('tour');return !!(document.body.classList.contains('editing')||(t&&t.offsetParent)||document.querySelector('#tsheet.on,.ob.on,.hl-sheet.on,#onb.on'));};
+  const ownUI=()=>{const t=document.getElementById('tour');return !!(document.body.classList.contains('editing')||document.body.classList.contains('hs-open')||(t&&t.offsetParent)||document.querySelector('#tsheet.on,.ob.on,.hl-sheet.on,#onb.on'));};
   setInterval(()=>{try{const ov=ownUI();if(ov!==lastOv){lastOv=ov;N.webOverlay&&N.webOverlay(ov);}}catch(e){}},300);
   // frågor ("Skicka ändå?", "Hur ser urtavlan ut?") visas som riktig Android-ruta
   if(N.putAsk){let lastAsk='';const sh=document.getElementById('shade');
@@ -51,7 +51,7 @@
       for(let i=6;i>=0;i--){const d=hdayAgo(i),v=hlTotal(HL.days[hymd(d)]);week.push(v==null?-1:v);days.push(i===0?'Idag':HWD[d.getDay()]);}
       const hr=(t.hr||[]).map(r=>r[2]);
       const st=hlTotal(t);
-      const o={steps:st==null?-1:st,pulse:hr.length?hr[hr.length-1]:-1,goal:g.steps||8000,hours:hours,week:week,days:days,hr:hr};
+      const o={age:g.age||0,steps:st==null?-1:st,pulse:hr.length?hr[hr.length-1]:-1,goal:g.steps||8000,hours:hours,week:week,days:days,hr:hr};
       const s=JSON.stringify(o);if(s!==last){last=s;N.putHealth(s);}
     }catch(e){}
   }
