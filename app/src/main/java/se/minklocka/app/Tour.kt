@@ -26,7 +26,7 @@ private val STEPS = listOf(
     Step(0, 0, "Välkommen!", "Det här är Min klocka. Den håller kontakten med klockan hela tiden, även när appen är stängd. Här går vi igenom allt på en minut."),
     Step(0, 0, "Klocka", "Här ser du urtavlan som sitter på klockan. Under den står hur det går i dag: steg, puls och batteri, med ett enkelt ord som \"Lugn\" eller \"Ladda!\"."),
     Step(0, 3, "Knapparna", "Hitta klockan får den att surra. Ställ tiden sätter rätt tid. Stil byter utseende på hela appen."),
-    Step(1, 1, "Hälsa", "Här ser du hur du rört dig. Tryck på Idag, Puls eller Veckan för att byta bild. Meningen överst berättar vad bilden betyder."),
+    Step(1, 1, "Hälsa", "Här ser du hur du rört dig. Tryck på Idag, Puls eller Veckan för att byta bild. Vad betyder siffrorna? förklarar vad som är bra och dåligt."),
     Step(2, 2, "Urtavlor", "Välj en urtavla och tryck Skicka till klockan. Det tar ungefär en halv minut. Håll klockan nära."),
     Step(3, 3, "Verktyg", "Här finns allt annat klockan kan: kamera, ljusstyrka, påminnelser, väder och vad klockans knappar ska göra."),
     Step(4, 4, "Mer", "Inställningar, ny version av appen och loggen. Loggen visar vad som händer mellan appen och klockan."),

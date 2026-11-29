@@ -55,13 +55,17 @@ object WatchState {
     var week by mutableStateOf(List(7) { -1 })
     var weekDays by mutableStateOf(List(7) { "" })
     var pulseDay by mutableStateOf(listOf<Int>())
+    var age by mutableStateOf(0)
+    /** Hälsoguiden: vilken del som visas, -1 = stängd */
+    var guide by mutableStateOf(-1)
+    @JvmStatic fun closeGuide(): Boolean { if (guide < 0) return false; guide = -1; return true }
     var dialName by mutableStateOf("")
     var dial by mutableStateOf<ImageBitmap?>(null)
 
     @JvmStatic fun putHealth(json: String) {
         try {
             val o = JSONObject(json)
-            steps = o.optInt("steps", -1); pulse = o.optInt("pulse", -1); stepGoal = o.optInt("goal", 8000)
+            steps = o.optInt("steps", -1); pulse = o.optInt("pulse", -1); stepGoal = o.optInt("goal", 8000); age = o.optInt("age", 0)
             o.optJSONArray("hours")?.let { a -> hours = List(a.length()) { a.optInt(it) } }
             o.optJSONArray("week")?.let { a -> week = List(a.length()) { a.optInt(it, -1) } }
             o.optJSONArray("days")?.let { a -> weekDays = List(a.length()) { a.optString(it) } }
@@ -96,11 +100,11 @@ object WatchState {
 
     @JvmStatic fun debug(stil: String?, t: Int, picker: Boolean, demo: Boolean) {
         if (stil != null) reqStil = stil
-        if (t >= 0) reqTab = t
+        if (t >= 10) { reqTab = 1; guide = t - 10 } else if (t >= 0) reqTab = t
         if (picker) picking = true
         if (demo) {
             putBattery(76)
-            putHealth("""{"steps":6843,"pulse":72,"goal":8000,"hours":[0,0,0,0,0,0,120,640,910,300,220,480,760,350,200,410,900,620,280,130,90,40,0,0],"week":[7420,9105,5230,8012,10433,4120,6843],"days":["tor","fre","lör","sön","mån","tis","Idag"],"hr":[64,62,61,66,74,88,95,79,72,70,76,84,102,91,77,72]}""")
+            putHealth("""{"steps":6843,"pulse":72,"goal":8000,"age":35,"hours":[0,0,0,0,0,0,120,640,910,300,220,480,760,350,200,410,900,620,280,130,90,40,0,0],"week":[7420,9105,5230,8012,10433,4120,6843],"days":["tor","fre","lör","sön","mån","tis","Idag"],"hr":[64,62,61,66,74,88,95,79,72,70,76,84,102,91,77,72]}""")
         }
     }
 }
@@ -219,6 +223,7 @@ private fun App(wv: WebView, js: (String) -> Unit) {
             }
             StilPicker(WatchState.picking, stil, onPick = { stil = it; WatchState.picking = false }, onClose = { WatchState.picking = false })
             TourOverlay(stil, onTab)
+            HealthGuide(stil, js)
             AskOverlay(stil, js)
         }
     }

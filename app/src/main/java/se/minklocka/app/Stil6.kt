@@ -188,6 +188,7 @@ fun Health6(s: Stil, a: Acts) {
             Stil.KLADD -> KlHealth(a, mode) { mode = it }
             else -> RdHealth(a, mode) { mode = it }
         }
+        GuideButton(s) { D.guide = if (mode == 1) 2 else 1 }
     }
 }
 
