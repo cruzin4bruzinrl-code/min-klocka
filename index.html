@@ -3516,7 +3516,7 @@ $('edSend').addEventListener('click',async()=>{if(!ed||busy)return;const rec=edS
   cat='m';closeEditor();renderGrid();pickDial('m:'+rec.id,true);$('btnSend').click();});
 
 // ================= favoriter, provresultat, delning, verktyg och annat runt omkring =================
-const APPV=65;
+const APPV=66;
 const FAVLS='minklocka.fav.v1', RESLS='minklocka.resultat.v1', PLLS='minklocka.plats.v1', CNTLS='minklocka.nedrakning.v1', SELLS='minklocka.vald.v1';
 function lsGet(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==null?def:v;}catch(e){return def;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
@@ -4810,6 +4810,31 @@ window.ngHideGuide=hideGuide;
   let last=null;
   function sync(){const t=document.documentElement.dataset.theme;if(t===last)return;last=t;L.innerHTML=B[t]||'';}
   new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});sync();
+})();
+// ===== TILLFÄLLIGT PROV: fråga klockan vilka urtavlor den har. Bara läsning, ändrar inget. Tas bort efter provet. =====
+(function(){
+  const row=document.getElementById('btnCopyRes');if(!row)return;
+  const b=document.createElement('button');b.className='soft glass';b.id='btnDialQ';b.textContent='Prov: fråga klockan om urtavlor';b.style.marginTop='10px';b.style.width='100%';
+  row.parentNode.after(b);
+  const asks=[['Vilken urtavla visas (ny form)',0x16,0x01,[1,0]],['Urtavlor i klockan (ny form)',0x16,0x01,[1,1]],['Vad klockan stöder (ny form)',0x16,0x01,[1,2]],
+    ['Vilken urtavla visas (gammal form)',0x16,0x01,[0,0]],['Urtavlor i klockan (gammal form)',0x16,0x01,[0,1]],['Vad klockan stöder (gammal form)',0x16,0x01,[0,2]],
+    ['Inbyggda urtavlor',0x04,0x4F,[]]];
+  b.addEventListener('click',async()=>{
+    if(typeof connected==='undefined'||!connected){toast('Anslut klockan först',true);return;}
+    if(busy){toast('Vänta tills klockan är ledig',true);return;}
+    busy=true;b.disabled=true;const got=[];const hf=handleFrame;
+    handleFrame=function(f){try{const c=f[8];if(c===0x16||c===0x04)got.push(f);}catch(e){}return hf.apply(this,arguments);};
+    log('PROV urtavlor: startar (bara frågor, inget ändras)');
+    try{
+      for(const [t,c,k,d] of asks){got.length=0;
+        try{await send(c,k,d);}catch(e){log('PROV '+t+': kunde inte skicka: '+e.message,'bad');continue;}
+        await new Promise(r=>setTimeout(r,2500));
+        if(!got.length)log('PROV '+t+': inget svar');
+        got.forEach(f=>log('PROV '+t+': svar '+f[8].toString(16)+'/'+f[10].toString(16)+'  '+hex(f.slice(13),120)));
+      }
+    }finally{handleFrame=hf;busy=false;b.disabled=false;$('btnSend').disabled=!connected;}
+    log('PROV urtavlor: klart. Kopiera loggen och skicka den.','ok');toast('Klart. Kopiera loggen och skicka den');
+  });
 })();
 // ===== Riktig app: de inbyggda skärmarna (Klocka, Hälsa) visar det sidan vet. Sidan skickar bara siffror och en bild. =====
 (function(){
