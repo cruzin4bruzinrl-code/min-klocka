@@ -166,7 +166,7 @@ fun Nav6(s: Stil, tab: Int, onTab: (Int) -> Unit) {
 fun Home6(s: Stil, a: Acts) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
         when (s) {
-            Stil.MATERIAL -> MatHome(a)
+            Stil.MATERIAL -> CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { MatHome(a) }
             Stil.COCKPIT -> CkHome(a)
             Stil.NORRSKEN -> NsHome(a)
             Stil.LCD -> LcHome(a)
@@ -181,7 +181,7 @@ fun Health6(s: Stil, a: Acts) {
     var mode by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
         when (s) {
-            Stil.MATERIAL -> MatHealth(a, mode) { mode = it }
+            Stil.MATERIAL -> CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { MatHealth(a, mode) { mode = it } }
             Stil.COCKPIT -> CkHealth(a, mode) { mode = it }
             Stil.NORRSKEN -> NsHealth(a, mode) { mode = it }
             Stil.LCD -> LcHealth(a, mode) { mode = it }
