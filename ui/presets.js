@@ -107,14 +107,14 @@ const DIGITAL=[
   deco:[TX('DAG',172,24,13,'pb','#7c818c','c',2),TX('STEG',120,180,15,'pb','#7c818c','c',4),R(18,226,204,2,1,'#1f2227'),IC('heart',84,246,18,'#ff4d6d')],
   els:[tm(64,16,30,'pb','#ffffff'),vl('day',206,20,18,'pb','#ffffff',''),vl('steps',120,104,64,'pb','#d7ff3a',''),vl('pulse',128,244,22,'pb','#ffffff','')]}}
 ,{key:'bred_stapel',top:1,name:'Bred stapel',desc:'Stor tunn tid i två rader och en hög stapel för batteriet. Stapeln blir röd när det är dags att ladda.',c1:'#f2f2f2',c2:'#101114',fresh:2,pr:1,def:{bg:{t:'solid',c:'#101114'},
-  els:[tm(86,34,104,'pl','#f2f2f2',{lay:'stack',gap:6}),vl('battv',208,12,15,'pb','#f2f2f2','',{pct:true}),{k:'batt',style:'tower',x:212,y:44,w:30,h:226}]}}
-,{key:'fargfalt',top:1,exp:1,name:'Färgfält',desc:'Nedre halvan fylls med färg efter batteriet och blir röd när det är lågt. Tid och procent stort ovanför.',c1:'#3d7bff',c2:'#14161b',fresh:2,pr:1,def:{bg:{t:'solid',c:'#14161b'},
-  deco:[TX('BATTERI',120,128,13,'pb','#8b919c','c',4)],
-  els:[tm(120,30,70,'pb','#ffffff'),vl('battv',120,146,22,'pb','#ffffff','',{pct:true}),{k:'batt',style:'field',x:120,y:186,w:240,h:100}]}}
+  els:[tm(88,40,96,'pl','#f2f2f2',{lay:'stack',gap:8}),vl('battv',208,12,15,'pb','#f2f2f2','',{pct:true}),{k:'batt',style:'tower',x:214,y:48,w:18,h:212}]}}
+,{key:'fargfalt',top:1,exp:1,name:'Färgfält',desc:'Ett brett färgband längst ner fylls efter batteriet och blir rött när det är lågt. Stor tid och procent ovanför.',c1:'#3d7bff',c2:'#14161b',fresh:2,pr:1,def:{bg:{t:'solid',c:'#14161b'},
+  deco:[TX('BATTERI',120,148,13,'pb','#8b919c','c',4)],
+  els:[tm(120,40,64,'pb','#ffffff'),vl('battv',120,170,40,'pb','#ffffff','',{pct:true}),{k:'batt',style:'field',x:120,y:260,w:240,h:26}]}}
 
-,{key:'prov_stegring',top:1,exp:1,name:'Prov: stegring',desc:'Tillfälligt provtest. Sex ringar med elementtyper vi inte provat. Skriv vilka ringar som syns på klockan och vilken siffra de visar.',c1:'#39ff88',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'solid',c:'#000000'},
-  deco:[TX('TYP 2',44,116,13,'pb','#9aa0ac','c',1),TX('TYP 4',120,116,13,'pb','#9aa0ac','c',1),TX('TYP 8',196,116,13,'pb','#9aa0ac','c',1),TX('TYP 10',44,216,13,'pb','#9aa0ac','c',1),TX('TYP 14',120,216,13,'pb','#9aa0ac','c',1),TX('TYP 18',196,216,13,'pb','#9aa0ac','c',1)],
-  els:[tm(120,4,30,'pb','#ffffff'),{k:'probe',t:2,x:44,y:54,s:58,n:10,c:'#39ff88'},{k:'probe',t:4,x:120,y:54,s:58,n:10,c:'#ffb347'},{k:'probe',t:8,x:196,y:54,s:58,n:10,c:'#5cc8ff'},{k:'probe',t:10,x:44,y:154,s:58,n:10,c:'#ff6b9a'},{k:'probe',t:14,x:120,y:154,s:58,n:10,c:'#c39bff'},{k:'probe',t:18,x:196,y:154,s:58,n:10,c:'#ffe14d'},vl('steps',120,250,18,'pb','#ffffff','')]}}
+,{key:'prov_stegring',top:1,exp:1,name:'Prov: stegring',desc:'Tillfälligt provtest. Fem ringar med elementtyper vi inte provat. Skriv vilka ringar som syns på klockan och vilken siffra de visar.',c1:'#39ff88',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'solid',c:'#000000'},
+  deco:[TX('TYP 2',44,82,13,'pb','#9aa0ac','c',1),TX('TYP 4',120,82,13,'pb','#9aa0ac','c',1),TX('TYP 8',196,82,13,'pb','#9aa0ac','c',1),TX('TYP 10',82,182,13,'pb','#9aa0ac','c',1),TX('TYP 14',158,182,13,'pb','#9aa0ac','c',1),TX('STEG NU',120,212,12,'pb','#9aa0ac','c',2)],
+  els:[{k:'probe',t:2,x:44,y:40,s:36,n:10,c:'#39ff88'},{k:'probe',t:4,x:120,y:40,s:36,n:10,c:'#ffb347'},{k:'probe',t:8,x:196,y:40,s:36,n:10,c:'#5cc8ff'},{k:'probe',t:10,x:82,y:140,s:36,n:10,c:'#ff6b9a'},{k:'probe',t:14,x:158,y:140,s:36,n:10,c:'#c39bff'},vl('steps',120,236,22,'pb','#ffffff','')]}}
 
 ];
 DIGITAL.forEach((d,i)=>{d.def.els=d.def.els.filter(e=>e.k!=='orbit');d.def.els.forEach(e=>{if(e.k==='hands'&&e.sec!==false)e.sec=1;});   // alla visartavlor får sekundvisare (önskat); den stegar en gång per sekund, mjukare än så kan klockan inte   // inga små snurrande saker: klockan stegar dem, så de rycker
@@ -126,6 +126,6 @@ BATTPIC.tower=function(e){const w=e.w||30,h=e.h||220,n=6,gap=6,sh=(h-gap*(n-1))/
   for(let lv=0;lv<7;lv++){const cv=mk(w,h),c=ctxOf(cv),col=lv<=1?'#ff4d3d':'#f2f2f2';
     for(let k=0;k<n;k++){c.fillStyle=k<lv?col:'#2a2c31';c.fillRect(0,h-(k+1)*sh-k*gap,w,sh);}out.push(cv);}return out;};
 BATTPIC.field=function(e){const w=e.w||240,h=e.h||100,out=[];
-  for(let lv=0;lv<7;lv++){const cv=mk(w,h),c=ctxOf(cv),low=lv<=1,fh=Math.round(h*Math.max(lv,.5)/6);
-    c.fillStyle='#14161b';c.fillRect(0,0,w,h);const g=c.createLinearGradient(0,h-fh,0,h);g.addColorStop(0,low?'#ff5a3c':'#3d7bff');g.addColorStop(1,low?'#b31d10':'#173d9c');
-    c.fillStyle=g;c.fillRect(0,h-fh,w,fh);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(0,h-fh,w,2);out.push(cv);}return out;};
+  for(let lv=0;lv<7;lv++){const cv=mk(w,h),c=ctxOf(cv),low=lv<=1,fw=Math.round(w*Math.max(lv,.5)/6);
+    c.fillStyle='#23262d';c.fillRect(0,0,w,h);const g=c.createLinearGradient(0,0,fw,0);g.addColorStop(0,low?'#b31d10':'#173d9c');g.addColorStop(1,low?'#ff5a3c':'#3d7bff');
+    c.fillStyle=g;c.fillRect(0,0,fw,h);out.push(cv);}return out;};
