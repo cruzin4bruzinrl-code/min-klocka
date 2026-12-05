@@ -1386,7 +1386,7 @@ function renderDial(def,photo){
           const by=(m.base||h-1);g.lineWidth=Math.max(1,s*.06);g.beginPath();g.arc(us*.2+1,by-us*.56,us*.13,0,7);g.stroke();g.fillText(u,us*.36+1,by);return cv;});
         parts.push({typ:TY.UNIT,x:x,y:y,style:1,slots:2,frames:uf,sample:null,el:i});}
       if(e.lab){const ls=e.ls||Math.max(11,Math.min(13,s*.45));statics.push(()=>text(b,e.lab,x,y+h+(e.lg===undefined?2:e.lg),ls,'pb',e.lc||rgba(Array.isArray(c)?c[0]:c,.82),'c',1));box.h+=ls+4;}   // små etiketter gick inte att läsa på klockans skärm
-    }else if(e.k==='batt'){const fr=battFrames(e),w=fr[0].width,h=fr[0].height;box={x:Math.round(e.x-w/2),y:Math.round(e.y),w:w,h:h};parts.push({typ:TY.BAR,x:box.x,y:box.y,style:1,slots:7,frames:fr,sample:5,el:i,key:'batt'});}
+    }else if(e.k==='batt'){const fr=battFrames(e),w=fr[0].width,h=fr[0].height;box={x:Math.round(e.x-w/2),y:Math.round(e.y),w:w,h:h};parts.push({typ:TY.BAR,x:box.x,y:box.y,style:e.a8?2:1,slots:7,frames:fr,sample:5,el:i,key:'batt',color:e.c||'#ffffff'});}   // a8: bilderna lagras som bara genomskinlighet (1 byte per punkt) i en färg, som siffrorna
     // Experiment: en bildserie med en elementtyp som vi inte vet vad klockan gör med. Varje bild visar sitt nummer,
     // så att det syns på klockan vilken bild den väljer (t.ex. efter steg). Hypotes: jämna typer före sifferfälten är förloppsbilder.
     else if(e.k==='probe'){const sz=Math.round(e.s||56),n=e.n||10,col=e.c||'#39ff88',fr=[];
@@ -1430,7 +1430,7 @@ function liveText(q,vals){   // riktigt värde om det finns och går att visa, a
 function valueLayer(r,vals){
   const cv=mk(DW,DH),p=ctxOf(cv);
   r.parts.forEach(q=>{if(q.t5){text(p,(vals&&vals.wd)||'ONS',q.x,q.y,15,'pb',q.color,'c',1);return;}if(q.ptr||q.sample===null||TIMETY.has(q.typ))return;
-    if(q.style===1){let k=q.sample;if(q.key==='batt'&&vals&&/^\d+$/.test(String(vals.battv)))k=Math.max(0,Math.min(6,Math.round(+vals.battv*6/100)));p.drawImage(q.frames[k],q.x,q.y);return;}
+    if(q.style===1||q.key==='batt'){let k=q.sample;if(q.key==='batt'&&vals&&/^\d+$/.test(String(vals.battv)))k=Math.max(0,Math.min(6,Math.round(+vals.battv*6/100)));p.drawImage(q.frames[k],q.x,q.y);return;}
     const gl=[...liveText(q,vals)].map(ch=>ch==='.'?q.frames[10]:q.frames[+ch]),tw=gl.reduce((a,g)=>a+g.width,0);let x=Math.round(q.x-tw/2);
     gl.forEach(g=>{const tc=mk(g.width,g.height),c=ctxOf(tc);c.drawImage(g,0,0);c.globalCompositeOperation='source-in';c.fillStyle=q.color;c.fillRect(0,0,tc.width,tc.height);p.drawImage(tc,x,q.y);x+=g.width;});
     if(q.unit){const u=r.parts.find(z=>z.typ===TY.UNIT&&z.el===q.el);if(u)p.drawImage(u.frames[0],x,q.y);}
@@ -2971,6 +2971,10 @@ const DIGITAL=[
   deco:[TX('TYP 2',44,82,13,'pb','#9aa0ac','c',1),TX('TYP 4',120,82,13,'pb','#9aa0ac','c',1),TX('TYP 8',196,82,13,'pb','#9aa0ac','c',1),TX('TYP 10',82,182,13,'pb','#9aa0ac','c',1),TX('TYP 14',158,182,13,'pb','#9aa0ac','c',1),TX('STEG NU',120,212,12,'pb','#9aa0ac','c',2)],
   els:[{k:'probe',t:2,x:44,y:40,s:36,n:10,c:'#39ff88'},{k:'probe',t:4,x:120,y:40,s:36,n:10,c:'#ffb347'},{k:'probe',t:8,x:196,y:40,s:36,n:10,c:'#5cc8ff'},{k:'probe',t:10,x:82,y:140,s:36,n:10,c:'#ff6b9a'},{k:'probe',t:14,x:158,y:140,s:36,n:10,c:'#c39bff'},vl('steps',120,236,22,'pb','#ffffff','')]}}
 
+,{key:'prov_falt',top:1,exp:1,name:'Prov: färgfält',desc:'Tillfälligt provtest. Ett stort färgfält för batteriet i ett mindre bildformat. Syns det blå fältet på klockan?',c1:'#3d7bff',c2:'#14161b',fresh:2,pr:1,def:{bg:{t:'solid',c:'#14161b'},
+  deco:[R(0,176,240,110,0,'#23262d'),TX('BATTERI',120,40,15,'pb','#8b919c','c',4),TX('PROV: FÄRGFÄLT',120,150,12,'pb','#8b919c','c',2)],
+  els:[vl('battv',120,70,52,'pb','#ffffff','',{pct:true}),{k:'batt',style:'fieldA',a8:1,c:'#3d7bff',x:120,y:176,w:240,h:110}]}}
+
 ];
 DIGITAL.forEach((d,i)=>{d.def.els=d.def.els.filter(e=>e.k!=='orbit');d.def.els.forEach(e=>{if(e.k==='hands'&&e.sec!==false)e.sec=1;});   // alla visartavlor får sekundvisare (önskat); den stegar en gång per sekund, mjukare än så kan klockan inte   // inga små snurrande saker: klockan stegar dem, så de rycker
   d.kind='d';d.id=0x86B10100+i;if(d.tested===undefined)d.tested=false;d.live=d.def.els.some(e=>e.k==='orbit'||(e.k==='hands'&&e.sec));d.toon=!!d.toon;d.sport=!!d.sport;d.ren=!!d.ren||/^p_/.test(d.key);d.exp=!!d.exp||d.def.els.some(e=>e.k==='week');   // veckodagen är inte provad på klockan, så den räknas som experiment
@@ -2984,6 +2988,10 @@ BATTPIC.field=function(e){const w=e.w||240,h=e.h||100,out=[];
   for(let lv=0;lv<7;lv++){const cv=mk(w,h),c=ctxOf(cv),low=lv<=1,fw=Math.round(w*Math.max(lv,.5)/6);
     c.fillStyle='#23262d';c.fillRect(0,0,w,h);const g=c.createLinearGradient(0,0,fw,0);g.addColorStop(0,low?'#b31d10':'#173d9c');g.addColorStop(1,low?'#ff5a3c':'#3d7bff');
     c.fillStyle=g;c.fillRect(0,0,fw,h);out.push(cv);}return out;};
+
+// Färgfält i en färg, lagrat som genomskinlighet: fylls från vänster. Banan under ritas i bakgrunden.
+BATTPIC.fieldA=function(e){const w=e.w||240,h=e.h||100,out=[];
+  for(let lv=0;lv<7;lv++){const cv=mk(w,h),c=ctxOf(cv),fw=Math.round(w*Math.max(lv,.5)/6);c.fillStyle=e.c||'#3d7bff';c.fillRect(0,0,fw,h);out.push(cv);}return out;};
 
 
 // ================= gränssnitt =================
@@ -3538,7 +3546,7 @@ $('edSend').addEventListener('click',async()=>{if(!ed||busy)return;const rec=edS
   cat='m';closeEditor();renderGrid();pickDial('m:'+rec.id,true);$('btnSend').click();});
 
 // ================= favoriter, provresultat, delning, verktyg och annat runt omkring =================
-const APPV=72;
+const APPV=73;
 const FAVLS='minklocka.fav.v1', RESLS='minklocka.resultat.v1', PLLS='minklocka.plats.v1', CNTLS='minklocka.nedrakning.v1', SELLS='minklocka.vald.v1';
 function lsGet(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==null?def:v;}catch(e){return def;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}

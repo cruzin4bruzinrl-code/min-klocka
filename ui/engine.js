@@ -279,7 +279,7 @@ function renderDial(def,photo){
           const by=(m.base||h-1);g.lineWidth=Math.max(1,s*.06);g.beginPath();g.arc(us*.2+1,by-us*.56,us*.13,0,7);g.stroke();g.fillText(u,us*.36+1,by);return cv;});
         parts.push({typ:TY.UNIT,x:x,y:y,style:1,slots:2,frames:uf,sample:null,el:i});}
       if(e.lab){const ls=e.ls||Math.max(11,Math.min(13,s*.45));statics.push(()=>text(b,e.lab,x,y+h+(e.lg===undefined?2:e.lg),ls,'pb',e.lc||rgba(Array.isArray(c)?c[0]:c,.82),'c',1));box.h+=ls+4;}   // små etiketter gick inte att läsa på klockans skärm
-    }else if(e.k==='batt'){const fr=battFrames(e),w=fr[0].width,h=fr[0].height;box={x:Math.round(e.x-w/2),y:Math.round(e.y),w:w,h:h};parts.push({typ:TY.BAR,x:box.x,y:box.y,style:1,slots:7,frames:fr,sample:5,el:i,key:'batt'});}
+    }else if(e.k==='batt'){const fr=battFrames(e),w=fr[0].width,h=fr[0].height;box={x:Math.round(e.x-w/2),y:Math.round(e.y),w:w,h:h};parts.push({typ:TY.BAR,x:box.x,y:box.y,style:e.a8?2:1,slots:7,frames:fr,sample:5,el:i,key:'batt',color:e.c||'#ffffff'});}   // a8: bilderna lagras som bara genomskinlighet (1 byte per punkt) i en färg, som siffrorna
     // Experiment: en bildserie med en elementtyp som vi inte vet vad klockan gör med. Varje bild visar sitt nummer,
     // så att det syns på klockan vilken bild den väljer (t.ex. efter steg). Hypotes: jämna typer före sifferfälten är förloppsbilder.
     else if(e.k==='probe'){const sz=Math.round(e.s||56),n=e.n||10,col=e.c||'#39ff88',fr=[];
@@ -323,7 +323,7 @@ function liveText(q,vals){   // riktigt värde om det finns och går att visa, a
 function valueLayer(r,vals){
   const cv=mk(DW,DH),p=ctxOf(cv);
   r.parts.forEach(q=>{if(q.t5){text(p,(vals&&vals.wd)||'ONS',q.x,q.y,15,'pb',q.color,'c',1);return;}if(q.ptr||q.sample===null||TIMETY.has(q.typ))return;
-    if(q.style===1){let k=q.sample;if(q.key==='batt'&&vals&&/^\d+$/.test(String(vals.battv)))k=Math.max(0,Math.min(6,Math.round(+vals.battv*6/100)));p.drawImage(q.frames[k],q.x,q.y);return;}
+    if(q.style===1||q.key==='batt'){let k=q.sample;if(q.key==='batt'&&vals&&/^\d+$/.test(String(vals.battv)))k=Math.max(0,Math.min(6,Math.round(+vals.battv*6/100)));p.drawImage(q.frames[k],q.x,q.y);return;}
     const gl=[...liveText(q,vals)].map(ch=>ch==='.'?q.frames[10]:q.frames[+ch]),tw=gl.reduce((a,g)=>a+g.width,0);let x=Math.round(q.x-tw/2);
     gl.forEach(g=>{const tc=mk(g.width,g.height),c=ctxOf(tc);c.drawImage(g,0,0);c.globalCompositeOperation='source-in';c.fillStyle=q.color;c.fillRect(0,0,tc.width,tc.height);p.drawImage(tc,x,q.y);x+=g.width;});
     if(q.unit){const u=r.parts.find(z=>z.typ===TY.UNIT&&z.el===q.el);if(u)p.drawImage(u.frames[0],x,q.y);}
