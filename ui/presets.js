@@ -116,9 +116,8 @@ const DIGITAL=[
   deco:[TX('TYP 2',44,82,13,'pb','#9aa0ac','c',1),TX('TYP 4',120,82,13,'pb','#9aa0ac','c',1),TX('TYP 8',196,82,13,'pb','#9aa0ac','c',1),TX('TYP 10',82,182,13,'pb','#9aa0ac','c',1),TX('TYP 14',158,182,13,'pb','#9aa0ac','c',1),TX('STEG NU',120,212,12,'pb','#9aa0ac','c',2)],
   els:[{k:'probe',t:2,x:44,y:40,s:36,n:10,c:'#39ff88'},{k:'probe',t:4,x:120,y:40,s:36,n:10,c:'#ffb347'},{k:'probe',t:8,x:196,y:40,s:36,n:10,c:'#5cc8ff'},{k:'probe',t:10,x:82,y:140,s:36,n:10,c:'#ff6b9a'},{k:'probe',t:14,x:158,y:140,s:36,n:10,c:'#c39bff'},vl('steps',120,236,22,'pb','#ffffff','')]}}
 
-,{key:'prov_falt',top:1,exp:1,name:'Prov: färgfält',desc:'Tillfälligt provtest. Ett stort färgfält för batteriet i ett mindre bildformat. Syns det blå fältet på klockan?',c1:'#3d7bff',c2:'#14161b',fresh:2,pr:1,def:{bg:{t:'solid',c:'#14161b'},
-  deco:[R(0,176,240,110,0,'#23262d'),TX('BATTERI',120,40,15,'pb','#8b919c','c',4),TX('PROV: FÄRGFÄLT',120,150,12,'pb','#8b919c','c',2)],
-  els:[vl('battv',120,70,52,'pb','#ffffff','',{pct:true}),{k:'batt',style:'fieldA',a8:1,c:'#3d7bff',x:120,y:176,w:240,h:110}]}}
+,{key:'prov_falt',top:1,exp:1,name:'Prov: färgfält',desc:'Tillfälligt provtest 2. Färgfältet över övre halvan, med färgen i omvänd ordning. Blir det blått, och hur långt ner går det?',c1:'#3d7bff',c2:'#14161b',fresh:2,pr:1,def:{bg:{t:'solid',c:'#14161b'},
+  els:[{k:'batt',style:'fieldTop',a8:1,cswap:1,c:'#3d7bff',x:120,y:0,w:240,h:156},vl('battv',120,30,52,'pb','#ffffff','',{pct:false}),tm(120,182,64,'pb','#ffffff')]}}
 
 ];
 DIGITAL.forEach((d,i)=>{d.def.els=d.def.els.filter(e=>e.k!=='orbit');d.def.els.forEach(e=>{if(e.k==='hands'&&e.sec!==false)e.sec=1;});   // alla visartavlor får sekundvisare (önskat); den stegar en gång per sekund, mjukare än så kan klockan inte   // inga små snurrande saker: klockan stegar dem, så de rycker
@@ -137,3 +136,7 @@ BATTPIC.field=function(e){const w=e.w||240,h=e.h||100,out=[];
 // Färgfält i en färg, lagrat som genomskinlighet: fylls från vänster. Banan under ritas i bakgrunden.
 BATTPIC.fieldA=function(e){const w=e.w||240,h=e.h||100,out=[];
   for(let lv=0;lv<7;lv++){const cv=mk(w,h),c=ctxOf(cv),fw=Math.round(w*Math.max(lv,.5)/6);c.fillStyle=e.c||'#3d7bff';c.fillRect(0,0,fw,h);out.push(cv);}return out;};
+
+// Färgfält som hänger från överkanten: varje nivå är en egen bild med sin egen höjd, så att tomma delar inte tar plats.
+BATTPIC.fieldTop=function(e){const w=e.w||240,H=e.h||150,out=[];
+  for(let lv=0;lv<7;lv++){const h=Math.max(2,Math.round(H*Math.max(lv,.4)/6)),cv=mk(w,h),c=ctxOf(cv);c.fillStyle=e.c||'#3d7bff';c.fillRect(0,0,w,h);out.push(cv);}return out;};
