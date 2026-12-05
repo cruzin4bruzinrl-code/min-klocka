@@ -2967,6 +2967,10 @@ const DIGITAL=[
   deco:[TX('BATTERI',120,128,13,'pb','#8b919c','c',4)],
   els:[tm(120,30,70,'pb','#ffffff'),vl('battv',120,146,22,'pb','#ffffff','',{pct:true}),{k:'batt',style:'field',x:120,y:186,w:240,h:100}]}}
 
+,{key:'prov_stegring',top:1,exp:1,name:'Prov: stegring',desc:'Tillfälligt provtest. Sex ringar med elementtyper vi inte provat. Skriv vilka ringar som syns på klockan och vilken siffra de visar.',c1:'#39ff88',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'solid',c:'#000000'},
+  deco:[TX('TYP 2',44,116,13,'pb','#9aa0ac','c',1),TX('TYP 4',120,116,13,'pb','#9aa0ac','c',1),TX('TYP 8',196,116,13,'pb','#9aa0ac','c',1),TX('TYP 10',44,216,13,'pb','#9aa0ac','c',1),TX('TYP 14',120,216,13,'pb','#9aa0ac','c',1),TX('TYP 18',196,216,13,'pb','#9aa0ac','c',1)],
+  els:[tm(120,4,30,'pb','#ffffff'),{k:'probe',t:2,x:44,y:54,s:58,n:10,c:'#39ff88'},{k:'probe',t:4,x:120,y:54,s:58,n:10,c:'#ffb347'},{k:'probe',t:8,x:196,y:54,s:58,n:10,c:'#5cc8ff'},{k:'probe',t:10,x:44,y:154,s:58,n:10,c:'#ff6b9a'},{k:'probe',t:14,x:120,y:154,s:58,n:10,c:'#c39bff'},{k:'probe',t:18,x:196,y:154,s:58,n:10,c:'#ffe14d'},vl('steps',120,250,18,'pb','#ffffff','')]}}
+
 ];
 DIGITAL.forEach((d,i)=>{d.def.els=d.def.els.filter(e=>e.k!=='orbit');d.def.els.forEach(e=>{if(e.k==='hands'&&e.sec!==false)e.sec=1;});   // alla visartavlor får sekundvisare (önskat); den stegar en gång per sekund, mjukare än så kan klockan inte   // inga små snurrande saker: klockan stegar dem, så de rycker
   d.kind='d';d.id=0x86B10100+i;if(d.tested===undefined)d.tested=false;d.live=d.def.els.some(e=>e.k==='orbit'||(e.k==='hands'&&e.sec));d.toon=!!d.toon;d.sport=!!d.sport;d.ren=!!d.ren||/^p_/.test(d.key);d.exp=!!d.exp||d.def.els.some(e=>e.k==='week');   // veckodagen är inte provad på klockan, så den räknas som experiment
@@ -3534,7 +3538,7 @@ $('edSend').addEventListener('click',async()=>{if(!ed||busy)return;const rec=edS
   cat='m';closeEditor();renderGrid();pickDial('m:'+rec.id,true);$('btnSend').click();});
 
 // ================= favoriter, provresultat, delning, verktyg och annat runt omkring =================
-const APPV=70;
+const APPV=71;
 const FAVLS='minklocka.fav.v1', RESLS='minklocka.resultat.v1', PLLS='minklocka.plats.v1', CNTLS='minklocka.nedrakning.v1', SELLS='minklocka.vald.v1';
 function lsGet(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==null?def:v;}catch(e){return def;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
