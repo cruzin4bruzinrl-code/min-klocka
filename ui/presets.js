@@ -103,7 +103,25 @@ const DIGITAL=[
 ,{key:'g19',name:'Guldvågor',desc:'Gyllene vågor och tid med datum.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g19},els:[tm(152,92,60,'pm','#ffffff'),{k:'week',x:140,y:166,c:'#ffffff'},vl('day',186,166,17,'pm','#ffffff','')]}}
 ,{key:'g20',name:'Pion',desc:'Rosa pion, tid, datum och väder.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g20},els:[tm(166,12,48,'pm','#ffffff'),{k:'week',x:154,y:72,c:'#ffffff'},vl('day',200,72,17,'pm','#ffffff',''),{k:'weather',x:162,y:252,s:24},vl('temp',204,256,17,'pm','#ffffff','')]}}
 
+,{key:'jattesteg',top:1,name:'Jättesteg',desc:'Dagens steg som en enda jättesiffra. Tiden liten överst, pulsen längst ner.',c1:'#d7ff3a',c2:'#0a0a0b',fresh:2,pr:1,def:{bg:{t:'solid',c:'#0a0a0b'},
+  deco:[TX('DAG',172,24,13,'pb','#7c818c','c',2),TX('STEG',120,180,15,'pb','#7c818c','c',4),R(18,226,204,2,1,'#1f2227'),IC('heart',84,246,18,'#ff4d6d')],
+  els:[tm(64,16,30,'pb','#ffffff'),vl('day',206,20,18,'pb','#ffffff',''),vl('steps',120,104,64,'pb','#d7ff3a',''),vl('pulse',128,244,22,'pb','#ffffff','')]}}
+,{key:'bred_stapel',top:1,name:'Bred stapel',desc:'Stor tunn tid i två rader och en hög stapel för batteriet. Stapeln blir röd när det är dags att ladda.',c1:'#f2f2f2',c2:'#101114',fresh:2,pr:1,def:{bg:{t:'solid',c:'#101114'},
+  els:[tm(86,34,104,'pl','#f2f2f2',{lay:'stack',gap:6}),vl('battv',208,12,15,'pb','#f2f2f2','',{pct:true}),{k:'batt',style:'tower',x:212,y:44,w:30,h:226}]}}
+,{key:'fargfalt',top:1,exp:1,name:'Färgfält',desc:'Nedre halvan fylls med färg efter batteriet och blir röd när det är lågt. Tid och procent stort ovanför.',c1:'#3d7bff',c2:'#14161b',fresh:2,pr:1,def:{bg:{t:'solid',c:'#14161b'},
+  deco:[TX('BATTERI',120,128,13,'pb','#8b919c','c',4)],
+  els:[tm(120,30,70,'pb','#ffffff'),vl('battv',120,146,22,'pb','#ffffff','',{pct:true}),{k:'batt',style:'field',x:120,y:186,w:240,h:100}]}}
+
 ];
 DIGITAL.forEach((d,i)=>{d.def.els=d.def.els.filter(e=>e.k!=='orbit');d.def.els.forEach(e=>{if(e.k==='hands'&&e.sec!==false)e.sec=1;});   // alla visartavlor får sekundvisare (önskat); den stegar en gång per sekund, mjukare än så kan klockan inte   // inga små snurrande saker: klockan stegar dem, så de rycker
   d.kind='d';d.id=0x86B10100+i;if(d.tested===undefined)d.tested=false;d.live=d.def.els.some(e=>e.k==='orbit'||(e.k==='hands'&&e.sec));d.toon=!!d.toon;d.sport=!!d.sport;d.ren=!!d.ren||/^p_/.test(d.key);d.exp=!!d.exp||d.def.els.some(e=>e.k==='week');   // veckodagen är inte provad på klockan, så den räknas som experiment
   d.fresh=d.fresh===2?2:(d.fresh?1:0);});
+
+// Batteriet som en hög stapel i sex delar, och som ett färgfält som fylls nerifrån. Rött när det är lågt.
+BATTPIC.tower=function(e){const w=e.w||30,h=e.h||220,n=6,gap=6,sh=(h-gap*(n-1))/n,out=[];
+  for(let lv=0;lv<7;lv++){const cv=mk(w,h),c=ctxOf(cv),col=lv<=1?'#ff4d3d':'#f2f2f2';
+    for(let k=0;k<n;k++){c.fillStyle=k<lv?col:'#2a2c31';c.fillRect(0,h-(k+1)*sh-k*gap,w,sh);}out.push(cv);}return out;};
+BATTPIC.field=function(e){const w=e.w||240,h=e.h||100,out=[];
+  for(let lv=0;lv<7;lv++){const cv=mk(w,h),c=ctxOf(cv),low=lv<=1,fh=Math.round(h*Math.max(lv,.5)/6);
+    c.fillStyle='#14161b';c.fillRect(0,0,w,h);const g=c.createLinearGradient(0,h-fh,0,h);g.addColorStop(0,low?'#ff5a3c':'#3d7bff');g.addColorStop(1,low?'#b31d10':'#173d9c');
+    c.fillStyle=g;c.fillRect(0,h-fh,w,fh);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(0,h-fh,w,2);out.push(cv);}return out;};
