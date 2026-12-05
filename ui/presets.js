@@ -128,9 +128,10 @@ const DIGITAL=[
    els:[tm(158,40,70,'mo','#111111',{lay:'stack',gap:6}),vl('battv',158,252,18,'mo','#19b36b','',{pct:true}),{k:'batt',style:'drain',a8:1,c:'#ffffff',x:37,y:0,w:74,h:286}]}}
 
 
-,{key:'prov_typer4',top:1,exp:1,name:'Prov: typer 4',desc:'Tillfälligt provtest. Typ 15 igen och fyra nya typer. Skriv vilka som syns på klockan och vad de visar.',c1:'#39ff88',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'solid',c:'#000000'},
-  deco:[TX('TYP 15',44,82,13,'pb','#9aa0ac','c',1),TX('TYP 34',120,82,13,'pb','#9aa0ac','c',1),TX('TYP 35',196,82,13,'pb','#9aa0ac','c',1),TX('TYP 36',82,182,13,'pb','#9aa0ac','c',1),TX('TYP 37',158,182,13,'pb','#9aa0ac','c',1),TX('STEG NU',120,212,12,'pb','#9aa0ac','c',2)],
-  els:[{k:'probe',t:15,x:44,y:40,s:36,n:10,c:'#39ff88'},{k:'probe',t:34,x:120,y:40,s:36,n:10,c:'#ffb347'},{k:'probe',t:35,x:196,y:40,s:36,n:10,c:'#5cc8ff'},{k:'probe',t:36,x:82,y:140,s:36,n:10,c:'#ff6b9a'},{k:'probe',t:37,x:158,y:140,s:36,n:10,c:'#c39bff'},vl('steps',120,236,22,'pb','#ffffff','')]}}
+
+,{key:'prov_typer5',top:1,exp:1,name:'Prov: typer 5',desc:'Tillfälligt provtest. Typ 34, 35 och 15 på var sin rad med små siffror. Skriv vad varje rad visar.',c1:'#39ff88',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'solid',c:'#000000'},
+  deco:[TX('TYP 34',120,20,13,'pb','#9aa0ac','c',1),TX('TYP 35',120,96,13,'pb','#9aa0ac','c',1),TX('TYP 15',120,172,13,'pb','#9aa0ac','c',1),TX('STEG NU',120,232,12,'pb','#9aa0ac','c',2)],
+  els:[{k:'probe',t:34,x:120,y:40,s:22,n:10,plain:1,c:'#ffb347'},{k:'probe',t:35,x:120,y:116,s:22,n:10,plain:1,c:'#5cc8ff'},{k:'probe',t:15,x:120,y:192,s:22,n:10,plain:1,c:'#39ff88'},vl('steps',120,250,22,'pb','#ffffff','')]}}
 
 ];
 DIGITAL.forEach((d,i)=>{d.def.els=d.def.els.filter(e=>e.k!=='orbit');d.def.els.forEach(e=>{if(e.k==='hands'&&e.sec!==false)e.sec=1;});   // alla visartavlor får sekundvisare (önskat); den stegar en gång per sekund, mjukare än så kan klockan inte   // inga små snurrande saker: klockan stegar dem, så de rycker
