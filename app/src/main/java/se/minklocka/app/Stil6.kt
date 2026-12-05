@@ -305,13 +305,13 @@ private fun ColumnScope.CkHome(a: Acts) {
 private fun ColumnScope.CkHealth(a: Acts, mode: Int, set: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) { CkLabel("▸ HÄLSA"); Spacer(Modifier.weight(1f)); Text("[HÄMTA]", Modifier.border(1.dp, CY).clickable(onClick = a.sync).padding(8.dp), color = CY, fontFamily = MONO6, fontSize = 11.sp) }
     Spacer(Modifier.height(8.dp))
-    Row(Modifier.fillMaxWidth().border(1.dp, CDIM)) { MODES.forEachIndexed { i, t -> Text(t.uppercase(), Modifier.weight(1f).background(if (mode == i) CY else Color.Transparent).clickable(role = Role.Button) { set(i) }.padding(vertical = 10.dp), color = if (mode == i) Color(0xFF03090D) else CTX, fontFamily = MONO6, fontSize = 12.sp, textAlign = TextAlign.Center) } }
+    Row(Modifier.fillMaxWidth().border(1.dp, CDIM)) { MODES.forEachIndexed { i, t -> Text(t.uppercase(), Modifier.weight(1f).background(if (mode == i) CY else Color.Transparent).selectable(selected = mode == i, role = Role.Tab) { set(i) }.padding(vertical = 10.dp), color = if (mode == i) Color(0xFF03090D) else CTX, fontFamily = MONO6, fontSize = 12.sp, textAlign = TextAlign.Center) } }
     Spacer(Modifier.height(10.dp))
     Column(Modifier.weight(1f).fillMaxWidth().background(CPANEL).border(1.dp, CDIM).padding(12.dp)) {
         Text(healthLine(mode), color = CTX, fontFamily = MONO6, fontSize = 13.sp, lineHeight = 18.sp)
         Spacer(Modifier.height(10.dp))
         when (mode) {
-            0 -> { Row(Modifier.fillMaxWidth().weight(1f)) { Gauge(sf(), "${sp()}%", nr(D.steps), Modifier.weight(1f).fillMaxHeight(), big = true) }; Led(D.hours, Modifier.fillMaxWidth().height(90.dp), 10) }
+            0 -> { Row(Modifier.fillMaxWidth().weight(1f)) { Gauge(sf(), "${sp()}%", nr(D.steps), Modifier.weight(1f).fillMaxHeight(), big = true) }; Led(D.hours, Modifier.fillMaxWidth().height(90.dp), 10); HourAxis(CTX, MONO6) }
             1 -> { Scope(D.pulseDay, Modifier.fillMaxWidth().weight(1f), AMB); Row { listOf("NU" to D.pulse, "LÅG" to plo(), "HÖG" to phi()).forEach { (k, v) -> Column(Modifier.weight(1f)) { CkLabel(k); Text(nr(v), color = CTX, fontFamily = MONO6, fontSize = 22.sp) } } } }
             else -> { Led(D.week.map { maxOf(0, it) }, Modifier.fillMaxWidth().weight(1f), 14); Row(Modifier.fillMaxWidth()) { D.week.forEachIndexed { i, v -> Text(D.weekDays.getOrElse(i) { "" }.uppercase().take(3), Modifier.weight(1f), color = if (v >= D.stepGoal) AMB else CTX, fontFamily = MONO6, fontSize = 10.sp, textAlign = TextAlign.Center) } } }
         }
@@ -370,14 +370,14 @@ private fun ColumnScope.NsHealth(a: Acts, mode: Int, set: (Int) -> Unit) {
     }
     Spacer(Modifier.height(10.dp))
     Row(Modifier.fillMaxWidth().clip(CircleShape).background(Color.White.copy(alpha = .08f)).padding(4.dp)) {
-        MODES.forEachIndexed { i, t -> Text(t, Modifier.weight(1f).clip(CircleShape).background(if (mode == i) Color.White.copy(alpha = .2f) else Color.Transparent).clickable(role = Role.Button) { set(i) }.padding(vertical = 9.dp), color = Color.White, textAlign = TextAlign.Center, fontWeight = if (mode == i) FontWeight.SemiBold else FontWeight.Normal) }
+        MODES.forEachIndexed { i, t -> Text(t, Modifier.weight(1f).clip(CircleShape).background(if (mode == i) Color.White.copy(alpha = .2f) else Color.Transparent).selectable(selected = mode == i, role = Role.Tab) { set(i) }.padding(vertical = 9.dp), color = Color.White, textAlign = TextAlign.Center, fontWeight = if (mode == i) FontWeight.SemiBold else FontWeight.Normal) }
     }
     Spacer(Modifier.height(10.dp))
     NGlass(Modifier.fillMaxWidth().weight(1f)) {
         Text(healthLine(mode), color = Color.White, fontSize = 15.sp, lineHeight = 21.sp)
         Spacer(Modifier.height(10.dp))
         when (mode) {
-            0 -> { Orb(sf(), NT, Modifier.fillMaxWidth().weight(1f)) { Text(nr(D.steps), color = Color(0xFF02221A), fontSize = 24.sp, fontWeight = FontWeight.Bold) }; Ribbon(D.hours, Modifier.fillMaxWidth().height(70.dp)) }
+            0 -> { Orb(sf(), NT, Modifier.fillMaxWidth().weight(1f)) { Text(nr(D.steps), color = Color(0xFF02221A), fontSize = 24.sp, fontWeight = FontWeight.Bold) }; Ribbon(D.hours, Modifier.fillMaxWidth().height(70.dp)); HourAxis(Color.White.copy(alpha = .7f)) }
             1 -> { Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { Ripples(D.pulse, NP, Modifier.fillMaxHeight().aspectRatio(1f)); Text(nr(D.pulse), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold) }; Ribbon(D.pulseDay, Modifier.fillMaxWidth().height(70.dp)) }
             else -> Constellation(D.week, D.weekDays, D.stepGoal, Modifier.fillMaxWidth().weight(1f))
         }
@@ -416,7 +416,7 @@ private fun ColumnScope.LcHome(a: Acts) {
 @Composable
 private fun ColumnScope.LcHealth(a: Acts, mode: Int, set: (Int) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        MODES.forEachIndexed { i, t -> Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp)).background(if (mode == i) Color(0xFF6B6E73) else Color(0xFF45474B)).clickable(role = Role.Button) { set(i) }, contentAlignment = Alignment.Center) { Text(t.uppercase(), color = Color(0xFFE5E7EA), fontFamily = MONO6, fontSize = 12.sp, letterSpacing = 2.sp) } }
+        MODES.forEachIndexed { i, t -> Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp)).background(if (mode == i) Color(0xFF6B6E73) else Color(0xFF45474B)).selectable(selected = mode == i, role = Role.Tab) { set(i) }, contentAlignment = Alignment.Center) { Text(t.uppercase(), color = Color(0xFFE5E7EA), fontFamily = MONO6, fontSize = 12.sp, letterSpacing = 2.sp) } }
         Box(Modifier.height(40.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF8A1010)).clickable(onClick = a.sync).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) { Text("HÄMTA", color = Color.White, fontFamily = MONO6, fontSize = 11.sp) }
     }
     Spacer(Modifier.height(10.dp))
@@ -424,7 +424,7 @@ private fun ColumnScope.LcHealth(a: Acts, mode: Int, set: (Int) -> Unit) {
         LT(healthLine(mode).uppercase(), 11)
         Spacer(Modifier.height(8.dp))
         when (mode) {
-            0 -> { Seg7(if (D.steps >= 0) D.steps.toString().padStart(5) else "-----", 54.dp); Spacer(Modifier.height(8.dp)); LcCols(D.hours, Modifier.fillMaxWidth().weight(1f), 12) }
+            0 -> { Seg7(if (D.steps >= 0) D.steps.toString().padStart(5) else "-----", 54.dp); Spacer(Modifier.height(8.dp)); LcCols(D.hours, Modifier.fillMaxWidth().weight(1f), 12); HourAxis(LI, MONO6) }
             1 -> { Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) { listOf("NU" to D.pulse, "LÅG" to plo(), "HÖG" to phi()).forEach { (k, v) -> Column { LT(k); Seg7(if (v > 0) v.toString().padStart(3) else "---", 36.dp) } } }; Spacer(Modifier.height(8.dp)); LcCols(D.pulseDay.takeLast(24), Modifier.fillMaxWidth().weight(1f), 12) }
             else -> { LcCols(D.week.map { maxOf(0, it) }, Modifier.fillMaxWidth().weight(1f), 14); Row(Modifier.fillMaxWidth()) { D.weekDays.forEach { LT(it.take(1).uppercase()); Spacer(Modifier.weight(1f)) } } }
         }
@@ -450,8 +450,8 @@ private val KI = Color(0xFF26304A); private val KR = Color(0xFFE03131)
 private val HAND6 = FontFamily.Cursive
 
 @Composable
-private fun Note(c: Color, rot: Float, m: Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) =
-    Column(m.rotate(rot).shadow(4.dp).background(c).then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, content = content)
+private fun Note(c: Color, rot: Float, m: Modifier, onClick: (() -> Unit)? = null, sel: Boolean? = null, content: @Composable ColumnScope.() -> Unit) =
+    Column(m.rotate(rot).shadow(4.dp).background(c).then(if (onClick != null && sel != null) Modifier.selectable(selected = sel, role = Role.Tab, onClick = onClick) else if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, content = content)
 
 @Composable
 private fun ColumnScope.KlHome(a: Acts) {
@@ -493,13 +493,13 @@ private fun ColumnScope.KlHealth(a: Acts, mode: Int, set: (Int) -> Unit) {
         Note(Color(0xFFFFC078), 3f, Modifier, a.sync) { Text("Hämta!", color = KI, fontFamily = HAND6, fontSize = 16.sp) }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(vertical = 8.dp)) {
-        MODES.forEachIndexed { i, t -> Note(if (mode == i) Color(0xFFFFE066) else Color(0xFFFFF9DB), if (i == 1) 2f else -2f, Modifier.weight(1f), { set(i) }) { Text(t, color = KI, fontFamily = HAND6, fontSize = if (mode == i) 18.sp else 15.sp, fontWeight = if (mode == i) FontWeight.Bold else FontWeight.Normal) } }
+        MODES.forEachIndexed { i, t -> Note(if (mode == i) Color(0xFFFFE066) else Color(0xFFFFF9DB), if (i == 1) 2f else -2f, Modifier.weight(1f), { set(i) }, sel = mode == i) { Text(t, color = KI, fontFamily = HAND6, fontSize = if (mode == i) 18.sp else 15.sp, fontWeight = if (mode == i) FontWeight.Bold else FontWeight.Normal) } }
     }
     Column(Modifier.weight(1f).fillMaxWidth().padding(start = 30.dp)) {
         Text(healthLine(mode), color = KI, fontFamily = HAND6, fontSize = 19.sp, lineHeight = 24.sp)
         Spacer(Modifier.height(8.dp))
         when (mode) {
-            0 -> { Tally(D.steps, Modifier.fillMaxWidth().height(110.dp)); HandBars(D.hours, Modifier.fillMaxWidth().weight(1f), Color(0xFFFFC078)) }
+            0 -> { Tally(D.steps, Modifier.fillMaxWidth().height(110.dp)); HandBars(D.hours, Modifier.fillMaxWidth().weight(1f), Color(0xFFFFC078)); HourAxis(KI.copy(alpha = .75f), HAND6) }
             1 -> { DrawnHeart(Modifier.size(80.dp, 70.dp).align(Alignment.CenterHorizontally)); HandBars(D.pulseDay.takeLast(24), Modifier.fillMaxWidth().weight(1f), Color(0xFFFFB3C7)) }
             else -> Column(Modifier.weight(1f), verticalArrangement = Arrangement.SpaceEvenly) {
                 D.week.forEachIndexed { i, v -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -578,7 +578,7 @@ private fun ColumnScope.RdHealth(a: Acts, mode: Int, set: (Int) -> Unit) {
     Spacer(Modifier.height(8.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
         MODES.forEachIndexed { i, t -> val on = mode == i
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable(role = Role.Button) { set(i) }) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.selectable(selected = mode == i, role = Role.Tab) { set(i) }) {
                 Box(Modifier.size(if (on) 46.dp else 38.dp).clip(CircleShape).background(if (on) Brush.linearGradient(listOf(RO, RP)) else Brush.linearGradient(listOf(Color(0xFF1C212B), Color(0xFF1C212B)))), contentAlignment = Alignment.Center) { DockIconPub(listOf(3, 1, 4)[i], if (on) Color.White else RD, Modifier) }
                 Text(t, color = if (on) RT else RD, fontSize = 12.sp)
             } }
@@ -612,4 +612,12 @@ fun webTokens(s: Stil, cs: ColorScheme): String {
         else -> mapOf("ink" to "#0E1116", "text" to "#F2F4F8", "dim" to "#8A92A3", "glass" to "#1A1F29", "edge" to "transparent", "a1" to "#FF8A3D", "a2" to "#FF3D7F", "onpri" to "#FFFFFF", "pricont" to "#2A1F22", "onpricont" to "#FF8A3D", "navbg" to "#0E1116", "r" to "28px", "font" to "Roboto, sans-serif")
     }
     return org.json.JSONObject(m).toString()
+}
+
+/** Tidsaxel under timdiagram: 00, 06, 12, 18, 24, i stilens färg och typsnitt. */
+@Composable
+private fun HourAxis(c: Color, f: androidx.compose.ui.text.font.FontFamily? = null) {
+    Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        listOf("00", "06", "12", "18", "24").forEach { Text(it, color = c, fontFamily = f, fontSize = 10.sp) }
+    }
 }
