@@ -2969,6 +2969,18 @@ const DIGITAL=[
 
 
 
+,{key:'ny_halvor',top:1,name:'Halvor',desc:'Skärmen delad i svart och orange: timmar till vänster, minuter till höger, i smal fet stil. Stegen överst.',c1:'#ff5b2e',c2:'#0c0c0e',fresh:2,pr:1,def:{bg:{t:'solid',c:'#0c0c0e'},
+   deco:[R(120,0,120,286,0,'#ff5b2e'),TX('STEG',60,40,11,'pb','#6f737c','c',3),TX('TIM',60,250,13,'pb','#6f737c','c',3),TX('MIN',180,250,13,'pb','#ffd9cc','c',3)],
+   els:[tm(120,88,86,'cb','#ffffff',{colon:false}),vl('steps',60,14,20,'mo','#ffffff','')]}}
+,{key:'ny_kontrast',top:1,name:'Kontrast',desc:'Krämvit yta med svart tid i serif-stil och datum i rött. Steg och puls i en svart list nederst.',c1:'#111111',c2:'#f2efe8',fresh:2,pr:1,def:{bg:{t:'solid',c:'#f2efe8'},
+   deco:[R(0,196,240,90,0,'#111111'),TX('STEG',22,212,12,'pb','#8a8a8a','l',3),TX('PULS',150,212,12,'pb','#8a8a8a','l',3)],
+   els:[tm(120,44,80,'se','#111111'),vl('day',120,150,24,'se','#d7262e',''),vl('steps',74,232,32,'se','#ffffff',''),vl('pulse',186,232,32,'se','#ff4d4d','')]}}
+,{key:'ny_segment',top:1,name:'Segment',desc:'Grön LCD-display med siffror som på en gammal digitalklocka: tid, steg och puls.',c1:'#9dff6a',c2:'#121412',fresh:2,pr:1,def:{bg:{t:'solid',c:'#121412'},
+   deco:[R(10,40,220,150,14,'#1b1f1b'),TX('STEG',22,212,13,'pb','#6c7a62','l',3),TX('PULS',150,212,13,'pb','#6c7a62','l',3)],
+   els:[tm(120,72,72,'sg','#9dff6a'),vl('steps',70,232,30,'sg','#9dff6a',''),vl('pulse',190,232,30,'sg','#9dff6a',''),vl('day',200,12,18,'sg','#6c7a62','')]}}
+,{key:'ny_pelare',top:1,name:'Grön pelare',desc:'Ljus urtavla där en grön pelare längs kanten sjunker när batteriet laddas ur. Tiden i två rader i mono-stil.',c1:'#19b36b',c2:'#ffffff',fresh:2,pr:1,def:{bg:{t:'solid',c:'#ffffff'},
+   deco:[R(0,0,74,286,0,'#19b36b'),TX('BATTERI',158,236,11,'pb','#8a8f99','c',3)],
+   els:[tm(158,40,70,'mo','#111111',{lay:'stack',gap:6}),vl('battv',158,252,18,'mo','#19b36b','',{pct:true}),{k:'batt',style:'drain',a8:1,c:'#ffffff',x:37,y:0,w:74,h:286}]}}
 ];
 DIGITAL.forEach((d,i)=>{d.def.els=d.def.els.filter(e=>e.k!=='orbit');d.def.els.forEach(e=>{if(e.k==='hands'&&e.sec!==false)e.sec=1;});   // alla visartavlor får sekundvisare (önskat); den stegar en gång per sekund, mjukare än så kan klockan inte   // inga små snurrande saker: klockan stegar dem, så de rycker
   d.kind='d';d.id=0x86B10100+i;if(d.tested===undefined)d.tested=false;d.live=d.def.els.some(e=>e.k==='orbit'||(e.k==='hands'&&e.sec));d.toon=!!d.toon;d.sport=!!d.sport;d.ren=!!d.ren||/^p_/.test(d.key);d.exp=!!d.exp||d.def.els.some(e=>e.k==='week');   // veckodagen är inte provad på klockan, så den räknas som experiment
@@ -3548,7 +3560,7 @@ $('edSend').addEventListener('click',async()=>{if(!ed||busy)return;const rec=edS
   cat='m';closeEditor();renderGrid();pickDial('m:'+rec.id,true);$('btnSend').click();});
 
 // ================= favoriter, provresultat, delning, verktyg och annat runt omkring =================
-const APPV=76;
+const APPV=77;
 const FAVLS='minklocka.fav.v1', RESLS='minklocka.resultat.v1', PLLS='minklocka.plats.v1', CNTLS='minklocka.nedrakning.v1', SELLS='minklocka.vald.v1';
 function lsGet(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==null?def:v;}catch(e){return def;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
