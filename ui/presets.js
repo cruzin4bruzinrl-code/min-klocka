@@ -107,17 +107,17 @@ const DIGITAL=[
   deco:[TX('DAG',172,24,13,'pb','#7c818c','c',2),TX('STEG',120,180,15,'pb','#7c818c','c',4),R(18,226,204,2,1,'#1f2227'),IC('heart',84,246,18,'#ff4d6d')],
   els:[tm(64,16,30,'pb','#ffffff'),vl('day',206,20,18,'pb','#ffffff',''),vl('steps',120,104,64,'pb','#d7ff3a',''),vl('pulse',128,244,22,'pb','#ffffff','')]}}
 ,{key:'bred_stapel',top:1,name:'Bred stapel',desc:'Stor tunn tid i två rader och en hög stapel för batteriet. Stapeln blir röd när det är dags att ladda.',c1:'#f2f2f2',c2:'#101114',fresh:2,pr:1,def:{bg:{t:'solid',c:'#101114'},
-  els:[tm(88,40,96,'pl','#f2f2f2',{lay:'stack',gap:8}),vl('battv',208,12,15,'pb','#f2f2f2','',{pct:true}),{k:'batt',style:'tower',x:214,y:48,w:18,h:212}]}}
+  els:[tm(88,44,90,'pl','#f2f2f2',{lay:'stack',gap:8}),vl('battv',208,12,15,'pb','#f2f2f2','',{pct:true}),{k:'batt',style:'tower',x:214,y:48,w:18,h:212}]}}
 ,{key:'fargfalt',top:1,exp:1,name:'Färgfält',desc:'Ett brett färgband längst ner fylls efter batteriet och blir rött när det är lågt. Stor tid och procent ovanför.',c1:'#3d7bff',c2:'#14161b',fresh:2,pr:1,def:{bg:{t:'solid',c:'#14161b'},
   deco:[TX('BATTERI',120,148,13,'pb','#8b919c','c',4)],
-  els:[tm(120,40,64,'pb','#ffffff'),vl('battv',120,170,40,'pb','#ffffff','',{pct:true}),{k:'batt',style:'field',x:120,y:260,w:240,h:26}]}}
+  els:[tm(120,40,58,'pb','#ffffff'),vl('battv',120,170,40,'pb','#ffffff','',{pct:true}),{k:'batt',style:'field',x:120,y:260,w:240,h:26}]}}
 
 ,{key:'prov_stegring',top:1,exp:1,name:'Prov: stegring',desc:'Tillfälligt provtest. Fem ringar med elementtyper vi inte provat. Skriv vilka ringar som syns på klockan och vilken siffra de visar.',c1:'#39ff88',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'solid',c:'#000000'},
   deco:[TX('TYP 2',44,82,13,'pb','#9aa0ac','c',1),TX('TYP 4',120,82,13,'pb','#9aa0ac','c',1),TX('TYP 8',196,82,13,'pb','#9aa0ac','c',1),TX('TYP 10',82,182,13,'pb','#9aa0ac','c',1),TX('TYP 14',158,182,13,'pb','#9aa0ac','c',1),TX('STEG NU',120,212,12,'pb','#9aa0ac','c',2)],
   els:[{k:'probe',t:2,x:44,y:40,s:36,n:10,c:'#39ff88'},{k:'probe',t:4,x:120,y:40,s:36,n:10,c:'#ffb347'},{k:'probe',t:8,x:196,y:40,s:36,n:10,c:'#5cc8ff'},{k:'probe',t:10,x:82,y:140,s:36,n:10,c:'#ff6b9a'},{k:'probe',t:14,x:158,y:140,s:36,n:10,c:'#c39bff'},vl('steps',120,236,22,'pb','#ffffff','')]}}
 
 ,{key:'prov_falt',top:1,exp:1,name:'Prov: färgfält',desc:'Tillfälligt provtest 2. Färgfältet över övre halvan, med färgen i omvänd ordning. Blir det blått, och hur långt ner går det?',c1:'#3d7bff',c2:'#14161b',fresh:2,pr:1,def:{bg:{t:'solid',c:'#14161b'},
-  els:[{k:'batt',style:'fieldTop',a8:1,cswap:1,c:'#3d7bff',x:120,y:0,w:240,h:156},vl('battv',120,30,52,'pb','#ffffff','',{pct:false}),tm(120,182,64,'pb','#ffffff')]}}
+  els:[{k:'batt',style:'fieldTop',a8:1,cswap:1,c:'#3d7bff',x:120,y:0,w:240,h:144},vl('battv',120,30,52,'pb','#ffffff','',{pct:false}),tm(120,182,58,'pb','#ffffff')]}}
 
 ];
 DIGITAL.forEach((d,i)=>{d.def.els=d.def.els.filter(e=>e.k!=='orbit');d.def.els.forEach(e=>{if(e.k==='hands'&&e.sec!==false)e.sec=1;});   // alla visartavlor får sekundvisare (önskat); den stegar en gång per sekund, mjukare än så kan klockan inte   // inga små snurrande saker: klockan stegar dem, så de rycker
