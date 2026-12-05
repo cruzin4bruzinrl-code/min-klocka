@@ -126,6 +126,10 @@ const DIGITAL=[
 ,{key:'ny_pelare',top:1,name:'Grön pelare',desc:'Ljus urtavla där en grön pelare längs kanten sjunker när batteriet laddas ur. Tiden i två rader i mono-stil.',c1:'#19b36b',c2:'#ffffff',fresh:2,pr:1,def:{bg:{t:'solid',c:'#ffffff'},
    deco:[R(0,0,74,286,0,'#19b36b'),TX('BATTERI',158,236,11,'pb','#8a8f99','c',3)],
    els:[tm(158,40,70,'mo','#111111',{lay:'stack',gap:6}),vl('battv',158,252,18,'mo','#19b36b','',{pct:true}),{k:'batt',style:'drain',a8:1,c:'#ffffff',x:37,y:0,w:74,h:286}]}}
+,{key:'prov_typer2',top:1,exp:1,name:'Prov: typer 2',desc:'Tillfälligt provtest. Fem ringar med elementtyper vi inte provat. Skriv vilka ringar som syns på klockan och vilken siffra de visar.',c1:'#39ff88',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'solid',c:'#000000'},
+  deco:[TX('TYP 15',44,82,13,'pb','#9aa0ac','c',1),TX('TYP 18',120,82,13,'pb','#9aa0ac','c',1),TX('TYP 23',196,82,13,'pb','#9aa0ac','c',1),TX('TYP 24',82,182,13,'pb','#9aa0ac','c',1),TX('TYP 28',158,182,13,'pb','#9aa0ac','c',1),TX('STEG NU',120,212,12,'pb','#9aa0ac','c',2)],
+  els:[{k:'probe',t:15,x:44,y:40,s:36,n:10,c:'#39ff88'},{k:'probe',t:18,x:120,y:40,s:36,n:10,c:'#ffb347'},{k:'probe',t:23,x:196,y:40,s:36,n:10,c:'#5cc8ff'},{k:'probe',t:24,x:82,y:140,s:36,n:10,c:'#ff6b9a'},{k:'probe',t:28,x:158,y:140,s:36,n:10,c:'#c39bff'},vl('steps',120,236,22,'pb','#ffffff','')]}}
+
 ];
 DIGITAL.forEach((d,i)=>{d.def.els=d.def.els.filter(e=>e.k!=='orbit');d.def.els.forEach(e=>{if(e.k==='hands'&&e.sec!==false)e.sec=1;});   // alla visartavlor får sekundvisare (önskat); den stegar en gång per sekund, mjukare än så kan klockan inte   // inga små snurrande saker: klockan stegar dem, så de rycker
   d.kind='d';d.id=0x86B10100+i;if(d.tested===undefined)d.tested=false;d.live=d.def.els.some(e=>e.k==='orbit'||(e.k==='hands'&&e.sec));d.toon=!!d.toon;d.sport=!!d.sport;d.ren=!!d.ren||/^p_/.test(d.key);d.exp=!!d.exp||d.def.els.some(e=>e.k==='week');   // veckodagen är inte provad på klockan, så den räknas som experiment
