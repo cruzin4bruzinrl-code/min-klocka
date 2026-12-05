@@ -2,6 +2,8 @@
 
 package se.minklocka.app
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -208,7 +210,7 @@ private fun Typed(lines: List<Pair<String, Color>>, onClick: Map<Int, () -> Unit
         lines.forEachIndexed { i, (t, c) ->
             val show = t.take(left.coerceAtLeast(0)); left -= t.length
             Text(show.ifEmpty { " " }, color = c, fontFamily = MONO, fontSize = 13.sp, lineHeight = 18.sp,
-                modifier = Modifier.fillMaxWidth().then(onClick[i]?.let { f -> Modifier.clickable(onClick = f) } ?: Modifier).padding(vertical = 1.dp))
+                modifier = Modifier.fillMaxWidth().then(onClick[i]?.let { f -> Modifier.clickable(role = Role.Button, onClick = f) } ?: Modifier).padding(vertical = 1.dp))
         }
     }
 }
@@ -376,7 +378,7 @@ private fun LcdHome(a: Acts) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("HITTA" to a.find, "TID" to a.time, "STIL" to a.stil).forEach { (t, f) ->
-                Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF45474B)).clickable(onClick = f), contentAlignment = Alignment.Center) { Text(t, color = Color(0xFFD5D7DA), fontFamily = MONO, fontSize = 12.sp, letterSpacing = 2.sp) }
+                Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF45474B)).clickable(role = Role.Button, onClick = f), contentAlignment = Alignment.Center) { Text(t, color = Color(0xFFD5D7DA), fontFamily = MONO, fontSize = 12.sp, letterSpacing = 2.sp) }
             }
         }
     }
@@ -495,7 +497,7 @@ internal fun Hi(text: String, fs: Int, col: Color = K_Y) {
 
 @Composable
 private fun Polaroid(m: Modifier, rot: Float, onClick: () -> Unit) {
-    Box(m.rotate(rot).shadow(6.dp).background(Color.White).clickable(onClick = onClick).padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 26.dp)) {
+    Box(m.rotate(rot).shadow(6.dp).background(Color.White).clickable(role = Role.Button, onClick = onClick).padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 26.dp)) {
         Dial(Modifier.fillMaxSize())
         Box(Modifier.align(Alignment.TopCenter).offset(y = (-16).dp).size(56.dp, 18.dp).rotate(-6f).background(Color(0xCCF1E3B0)))
     }
@@ -548,7 +550,7 @@ private fun KladdHome(a: Acts) {
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(Triple("Hitta klockan", a.find, K_Y), Triple("Ställ tiden", a.time, K_G), Triple("Stil", a.stil, K_P)).forEachIndexed { i, (t, f, c) ->
-                Box(Modifier.rotate(if (i % 2 == 0) -2f else 2f).shadow(3.dp).background(c).clickable(onClick = f).padding(horizontal = 12.dp, vertical = 8.dp)) { Text(t, color = K_INK, fontFamily = HAND, fontSize = 15.sp) }
+                Box(Modifier.rotate(if (i % 2 == 0) -2f else 2f).shadow(3.dp).background(c).clickable(role = Role.Button, onClick = f).padding(horizontal = 12.dp, vertical = 8.dp)) { Text(t, color = K_INK, fontFamily = HAND, fontSize = 15.sp) }
             }
         }
         Spacer(Modifier.height(24.dp))
@@ -714,7 +716,7 @@ private fun RadarHome(a: Acts) {
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf("Hitta" to a.find, "Tiden" to a.time, "Stil" to a.stil).forEach { (t, f) ->
-                Box(Modifier.weight(1f).clip(CircleShape).border(1.dp, R_DIM, CircleShape).clickable(onClick = f).padding(vertical = 11.dp), contentAlignment = Alignment.Center) { Text(t, color = R_TXT, fontSize = 13.sp) }
+                Box(Modifier.weight(1f).clip(CircleShape).border(1.dp, R_DIM, CircleShape).clickable(role = Role.Button, onClick = f).padding(vertical = 11.dp), contentAlignment = Alignment.Center) { Text(t, color = R_TXT, fontSize = 13.sp) }
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -811,7 +813,7 @@ private fun KortHome(a: Acts) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Big(if (S.battery >= 0) "${S.battery}%" else "–"); Sub(if (S.ready) "Ansluten" else "Söker klockan")
                     listOf("Hitta klockan" to a.find, "Ställ tiden" to a.time, "Byt stil" to a.stil).forEach { (t, f) ->
-                        Box(Modifier.fillMaxWidth().clip(CircleShape).background(C_BG2).clickable(onClick = f).padding(12.dp), contentAlignment = Alignment.Center) { Text(t, color = C_INK, fontWeight = FontWeight.SemiBold) }
+                        Box(Modifier.fillMaxWidth().clip(CircleShape).background(C_BG2).clickable(role = Role.Button, onClick = f).padding(12.dp), contentAlignment = Alignment.Center) { Text(t, color = C_INK, fontWeight = FontWeight.SemiBold) }
                     }
                 }
             }
@@ -908,7 +910,7 @@ private fun TidHome(a: Acts) {
                 Box(Modifier.size(64.dp, 76.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = a.dials)) { Dial(Modifier.fillMaxSize()) }
                 Spacer(Modifier.width(10.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("Hitta klockan" to a.find, "Ställ tiden" to a.time, "Byt stil" to a.stil).forEach { (t, f) -> Text(t, Modifier.clip(CircleShape).background(Color.White).clickable(onClick = f).padding(horizontal = 12.dp, vertical = 5.dp), color = TL_ACC, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+                    listOf("Hitta klockan" to a.find, "Ställ tiden" to a.time, "Byt stil" to a.stil).forEach { (t, f) -> Text(t, Modifier.clip(CircleShape).background(Color.White).clickable(role = Role.Button, onClick = f).padding(horizontal = 12.dp, vertical = 5.dp), color = TL_ACC, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
                 }
             }
         }

@@ -1,5 +1,7 @@
 package se.minklocka.app
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import android.graphics.BitmapFactory
 import android.util.Base64
 import androidx.compose.animation.*
@@ -13,6 +15,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -94,7 +97,7 @@ fun DialsScreen(s: Stil, js: (String) -> Unit) {
                 Text(sel?.desc ?: "", color = pc.dim, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp)
                 Spacer(Modifier.height(8.dp))
                 val can = sel?.canSend == true
-                Text(if (sel?.btn.isNullOrBlank()) "Skicka till klockan" else sel!!.btn, Modifier.fillMaxWidth().clip(CircleShape).background(if (can) pc.acc else pc.dim.copy(alpha = .3f)).clickable(enabled = can) { js("document.getElementById('btnSend').click()") }.padding(vertical = 11.dp),
+                Text(if (sel?.btn.isNullOrBlank()) "Skicka till klockan" else sel!!.btn, Modifier.fillMaxWidth().clip(CircleShape).background(if (can) pc.acc else pc.dim.copy(alpha = .3f)).clickable(enabled = can, role = Role.Button) { js("document.getElementById('btnSend').click()") }.padding(vertical = 11.dp),
                     color = if (can) pc.onAcc else pc.ink.copy(alpha = .6f), fontFamily = pc.font, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center)
                 if (!sel?.prog.isNullOrBlank()) Text(sel!!.prog, color = pc.dim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
             }
@@ -118,7 +121,7 @@ fun DialsScreen(s: Stil, js: (String) -> Unit) {
             items(list, key = { it.gk }) { d ->
                 val on = d.gk == sel?.gk
                 val sc by animateFloatAsState(if (on) 1.04f else 1f, spring(dampingRatio = .6f, stiffness = 400f), label = "vald")
-                Column(Modifier.graphicsLayer { scaleX = sc; scaleY = sc }.clickable { js("nativePick('" + d.gk.replace("'", "\\'") + "')") }, horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.graphicsLayer { scaleX = sc; scaleY = sc }.clickable(role = Role.Button) { js("nativePick('" + d.gk.replace("'", "\\'") + "')") }, horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.fillMaxWidth().aspectRatio(240f / 286f).clip(RoundedCornerShape(maxOf(p.r * .8f, 6.dp))).background(Color.Black)
                         .border(if (on) 3.dp else 0.dp, if (on) p.acc else Color.Transparent, RoundedCornerShape(maxOf(p.r * .8f, 6.dp)))) {
                         d.img?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
@@ -134,13 +137,13 @@ fun DialsScreen(s: Stil, js: (String) -> Unit) {
 
 @Composable
 private fun Chip(p: Pal, t: String, on: Boolean, click: () -> Unit) {
-    Text(t, Modifier.clip(CircleShape).background(if (on) p.acc else p.dim.copy(alpha = .14f)).clickable(onClick = click).padding(horizontal = 14.dp, vertical = 8.dp),
+    Text(t, Modifier.minimumInteractiveComponentSize().clip(CircleShape).background(if (on) p.acc else p.dim.copy(alpha = .14f)).clickable(role = Role.Button, onClick = click).padding(horizontal = 14.dp, vertical = 8.dp),
         color = if (on) p.onAcc else p.ink, fontFamily = p.font, fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
 }
 
 @Composable
 private fun NewTile(p: Pal, sym: String, label: String, click: () -> Unit) {
-    Column(Modifier.clickable(onClick = click), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.clickable(role = Role.Button, onClick = click), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().aspectRatio(240f / 286f).clip(RoundedCornerShape(maxOf(p.r * .8f, 6.dp))).border(2.dp, p.dim.copy(alpha = .5f), RoundedCornerShape(maxOf(p.r * .8f, 6.dp))), contentAlignment = Alignment.Center) {
             Text(sym, color = p.ink, fontSize = 36.sp)
         }

@@ -1,5 +1,7 @@
 package se.minklocka.app
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -181,7 +183,7 @@ fun GuideCard(s: Stil, health: Boolean) {
     val bf = if (p.font == FontFamily.Cursive) null else p.font   // handstil är svår att läsa i liten text
     Column(
         Modifier.padding(vertical = 8.dp).fillMaxWidth().clip(shape).background(p.card).border(p.border, p.borderCol, shape)
-            .clickable { open = !open }.animateContentSize(spring(dampingRatio = .85f, stiffness = 320f)).padding(14.dp)
+            .clickable(role = Role.Button) { open = !open }.animateContentSize(spring(dampingRatio = .85f, stiffness = 320f)).padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(if (health) "Så läser du" else "Idag i korthet", color = p.ink, fontFamily = p.font, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))

@@ -2,6 +2,8 @@
 
 package se.minklocka.app
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -180,7 +182,7 @@ internal fun M3Bars(v: List<Int>, labels: List<String>, m: Modifier) {
             v.forEachIndexed { i, x ->
                 val h = (x / mx.toFloat() * g).coerceAtLeast(.03f)
                 Box(Modifier.weight(1f).fillMaxHeight(h).clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 2.dp, bottomEnd = 2.dp))
-                    .background(if (i == sel) cs.primary else cs.primary.copy(alpha = .35f)).clickable { sel = i })
+                    .background(if (i == sel) cs.primary else cs.primary.copy(alpha = .35f)).clickable(role = Role.Button) { sel = i })
             }
         }
     }
@@ -325,7 +327,7 @@ fun TidningHome2(a: Acts) {
         TRule()
         Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             listOf("Byt urtavla" to a.dials, "Hitta klockan" to a.find, "Ställ tiden" to a.time, "Stil" to a.stil).forEach { (t, f) ->
-                Text(t, Modifier.clickable(onClick = f).padding(vertical = 6.dp), color = RED, fontFamily = SER, fontSize = 15.sp, fontStyle = FontStyle.Italic)
+                Text(t, Modifier.clickable(role = Role.Button, onClick = f).padding(vertical = 6.dp), color = RED, fontFamily = SER, fontSize = 15.sp, fontStyle = FontStyle.Italic)
             }
         }
         Spacer(Modifier.height(24.dp))
@@ -493,7 +495,7 @@ fun BentoHome2(a: Acts) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf("Hitta" to a.find, "Tiden" to a.time, "Stil" to a.stil).forEachIndexed { k, (t, f) ->
-                Box(pop(5 + k).weight(1f).height(64.dp).clip(RoundedCornerShape(22.dp)).background(CARD).clickable(onClick = f), contentAlignment = Alignment.Center) {
+                Box(pop(5 + k).weight(1f).height(64.dp).clip(RoundedCornerShape(22.dp)).background(CARD).clickable(role = Role.Button, onClick = f), contentAlignment = Alignment.Center) {
                     Text(t, color = TXT, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
@@ -580,7 +582,7 @@ private fun Thick(label: String, v: Int, mx: Int, col: Color, i: Int) {
 private fun BrBox(col: Color, m: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     Box(m.padding(end = 6.dp, bottom = 6.dp)) {
         Box(Modifier.matchParentSize().offset(6.dp, 6.dp).background(Color.Black))
-        Column(Modifier.fillMaxWidth().background(col).border(3.dp, Color.Black).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(14.dp), content = content)
+        Column(Modifier.fillMaxWidth().background(col).border(3.dp, Color.Black).then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier).padding(14.dp), content = content)
     }
 }
 
@@ -764,7 +766,7 @@ fun NorrskenHome2(a: Acts) {
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf("Hitta" to a.find, "Ställ tiden" to a.time, "Stil" to a.stil).forEach { (t, f) ->
-                Box(Modifier.weight(1f).clip(CircleShape).background(Color.White.copy(alpha = .12f)).border(1.dp, Color.White.copy(alpha = .2f), CircleShape).clickable(onClick = f).padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.weight(1f).clip(CircleShape).background(Color.White.copy(alpha = .12f)).border(1.dp, Color.White.copy(alpha = .2f), CircleShape).clickable(role = Role.Button, onClick = f).padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
                     Text(t, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }

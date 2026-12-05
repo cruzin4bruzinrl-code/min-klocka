@@ -2,6 +2,8 @@
 
 package se.minklocka.app
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -107,7 +109,7 @@ fun Nav6(s: Stil, tab: Int, onTab: (Int) -> Unit) {
         }
         Stil.COCKPIT -> Row(Modifier.fillMaxWidth().background(Color(0xFF03090D)).padding(8.dp).border(1.dp, Color(0xFF2B5058))) {
             NAV6.forEachIndexed { i, l -> val on = i == tab
-                Column(Modifier.weight(1f).background(if (on) Color(0xFF2EF2FF) else Color.Transparent).clickable { onTab(i) }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.weight(1f).background(if (on) Color(0xFF2EF2FF) else Color.Transparent).selectable(selected = on, role = Role.Tab) { onTab(i) }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     DockIconPub(i, if (on) Color(0xFF03090D) else Color(0xFF2EF2FF), Modifier)
                     Text(l.uppercase(), color = if (on) Color(0xFF03090D) else Color(0xFFCFEFF5), fontFamily = FontFamily.Monospace, fontSize = 9.sp, letterSpacing = 1.sp, maxLines = 1)
                 } }
@@ -115,7 +117,7 @@ fun Nav6(s: Stil, tab: Int, onTab: (Int) -> Unit) {
         Stil.NORRSKEN -> Row(Modifier.padding(12.dp).fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(Color.White.copy(alpha = .10f)).border(1.dp, Color.White.copy(alpha = .18f), RoundedCornerShape(30.dp)).padding(6.dp)) {
             NAV6.forEachIndexed { i, l -> val on = i == tab
                 val sc by animateFloatAsState(if (on) 1.18f else 1f, spring(dampingRatio = .5f, stiffness = 400f), label = "d")
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(if (on) Color.White.copy(alpha = .16f) else Color.Transparent).clickable { onTab(i) }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(if (on) Color.White.copy(alpha = .16f) else Color.Transparent).selectable(selected = on, role = Role.Tab) { onTab(i) }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     DockIconPub(i, if (on) Color(0xFF1DE9B6) else Color.White.copy(alpha = .7f), Modifier.graphicsLayer { scaleX = sc; scaleY = sc })
                     Text(l, color = if (on) Color.White else Color.White.copy(alpha = .6f), fontSize = 10.sp, maxLines = 1)
                 } }
@@ -123,7 +125,7 @@ fun Nav6(s: Stil, tab: Int, onTab: (Int) -> Unit) {
         Stil.LCD -> Row(Modifier.fillMaxWidth().background(Color(0xFF26282B)).padding(horizontal = 8.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
             NAV6.forEachIndexed { i, l -> val on = i == tab
                 val src = remember { MutableInteractionSource() }; val pr by src.collectIsPressedAsState(); val down = pr || on
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable(src, null) { onTab(i) }) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.selectable(selected = on, interactionSource = src, indication = null, role = Role.Tab) { onTab(i) }) {
                     Box(Modifier.size(6.dp).clip(CircleShape).background(if (on) Color(0xFFFF3B30) else Color(0xFF3A3C40)))
                     Spacer(Modifier.height(4.dp))
                     Box(Modifier.offset(y = if (down) 2.dp else 0.dp).size(52.dp, 30.dp).shadow(if (down) 1.dp else 5.dp, RoundedCornerShape(15.dp)).clip(RoundedCornerShape(15.dp))
@@ -137,7 +139,7 @@ fun Nav6(s: Stil, tab: Int, onTab: (Int) -> Unit) {
             val cols = listOf(Color(0xFFFFE066), Color(0xFFFFB3C7), Color(0xFFA5D8FF), Color(0xFFB2F2BB), Color(0xFFFFC078))
             NAV6.forEachIndexed { i, l -> val on = i == tab
                 val dy by animateDpAsState(if (on) (-6).dp else 0.dp, spring(dampingRatio = .5f, stiffness = 400f), label = "lapp")
-                Column(Modifier.weight(1f).offset(y = dy).rotate(listOf(-3f, 2f, -2f, 3f, -2f)[i]).shadow(if (on) 6.dp else 2.dp).background(cols[i]).clickable { onTab(i) }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.weight(1f).offset(y = dy).rotate(listOf(-3f, 2f, -2f, 3f, -2f)[i]).shadow(if (on) 6.dp else 2.dp).background(cols[i]).selectable(selected = on, role = Role.Tab) { onTab(i) }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     DockIconPub(i, Color(0xFF26304A), Modifier)
                     Text(l, color = Color(0xFF26304A), fontFamily = FontFamily.Cursive, fontSize = if (on) 15.sp else 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
                 } }
@@ -147,7 +149,7 @@ fun Nav6(s: Stil, tab: Int, onTab: (Int) -> Unit) {
             Row(Modifier.fillMaxSize().padding(horizontal = 10.dp)) {
                 NAV6.forEachIndexed { i, l -> val on = i == tab
                     val lift = (sin(Math.PI * i / 4) * 16).dp
-                    Column(Modifier.weight(1f).offset(y = 22.dp - lift).clickable { onTab(i) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.weight(1f).offset(y = 22.dp - lift).selectable(selected = on, role = Role.Tab) { onTab(i) }, horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.size(if (on) 44.dp else 38.dp).clip(CircleShape).background(if (on) Brush.linearGradient(listOf(Color(0xFFFF8A3D), Color(0xFFFF3D7F))) else Brush.linearGradient(listOf(Color(0xFF1C212B), Color(0xFF1C212B)))), contentAlignment = Alignment.Center) {
                             DockIconPub(i, if (on) Color.White else Color(0xFF8A92A3), Modifier)
                         }
@@ -224,7 +226,7 @@ private fun ColumnScope.MatHome(a: Acts) {
 
 @Composable
 private fun MatTile(m: Modifier, label: String, value: String, word: String, f: Float, col: Color, bg: Color, on: Color, click: () -> Unit) {
-    Card(m.clickable(onClick = click), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = bg)) {
+    Card(m.clickable(role = Role.Button, onClick = click), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = bg)) {
         Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(label, style = MaterialTheme.typography.labelLarge, color = on)
             Box(Modifier.padding(vertical = 6.dp).size(64.dp), contentAlignment = Alignment.Center) {
@@ -294,7 +296,7 @@ private fun ColumnScope.CkHome(a: Acts) {
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("URTAVLA" to a.dials, "HITTA" to a.find, "TID" to a.time, "STIL" to a.stil).forEach { (t, f) ->
-            Box(Modifier.weight(1f).height(42.dp).border(1.dp, CY).clickable(onClick = f), contentAlignment = Alignment.Center) { Text("[$t]", color = CY, fontFamily = MONO6, fontSize = 11.sp) }
+            Box(Modifier.weight(1f).height(42.dp).border(1.dp, CY).clickable(role = Role.Button, onClick = f), contentAlignment = Alignment.Center) { Text("[$t]", color = CY, fontFamily = MONO6, fontSize = 11.sp) }
         }
     }
 }
@@ -303,7 +305,7 @@ private fun ColumnScope.CkHome(a: Acts) {
 private fun ColumnScope.CkHealth(a: Acts, mode: Int, set: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) { CkLabel("▸ HÄLSA"); Spacer(Modifier.weight(1f)); Text("[HÄMTA]", Modifier.border(1.dp, CY).clickable(onClick = a.sync).padding(8.dp), color = CY, fontFamily = MONO6, fontSize = 11.sp) }
     Spacer(Modifier.height(8.dp))
-    Row(Modifier.fillMaxWidth().border(1.dp, CDIM)) { MODES.forEachIndexed { i, t -> Text(t.uppercase(), Modifier.weight(1f).background(if (mode == i) CY else Color.Transparent).clickable { set(i) }.padding(vertical = 10.dp), color = if (mode == i) Color(0xFF03090D) else CTX, fontFamily = MONO6, fontSize = 12.sp, textAlign = TextAlign.Center) } }
+    Row(Modifier.fillMaxWidth().border(1.dp, CDIM)) { MODES.forEachIndexed { i, t -> Text(t.uppercase(), Modifier.weight(1f).background(if (mode == i) CY else Color.Transparent).clickable(role = Role.Button) { set(i) }.padding(vertical = 10.dp), color = if (mode == i) Color(0xFF03090D) else CTX, fontFamily = MONO6, fontSize = 12.sp, textAlign = TextAlign.Center) } }
     Spacer(Modifier.height(10.dp))
     Column(Modifier.weight(1f).fillMaxWidth().background(CPANEL).border(1.dp, CDIM).padding(12.dp)) {
         Text(healthLine(mode), color = CTX, fontFamily = MONO6, fontSize = 13.sp, lineHeight = 18.sp)
@@ -349,7 +351,7 @@ private fun ColumnScope.NsHome(a: Acts) {
     Spacer(Modifier.height(10.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("Hitta" to a.find, "Ställ tid" to a.time, "Stil" to a.stil).forEach { (t, f) ->
-            Box(Modifier.weight(1f).clip(CircleShape).background(Color.White.copy(alpha = .12f)).border(1.dp, Color.White.copy(alpha = .2f), CircleShape).clickable(onClick = f).padding(vertical = 11.dp), contentAlignment = Alignment.Center) { Text(t, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+            Box(Modifier.weight(1f).clip(CircleShape).background(Color.White.copy(alpha = .12f)).border(1.dp, Color.White.copy(alpha = .2f), CircleShape).clickable(role = Role.Button, onClick = f).padding(vertical = 11.dp), contentAlignment = Alignment.Center) { Text(t, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
         }
     }
 }
@@ -368,7 +370,7 @@ private fun ColumnScope.NsHealth(a: Acts, mode: Int, set: (Int) -> Unit) {
     }
     Spacer(Modifier.height(10.dp))
     Row(Modifier.fillMaxWidth().clip(CircleShape).background(Color.White.copy(alpha = .08f)).padding(4.dp)) {
-        MODES.forEachIndexed { i, t -> Text(t, Modifier.weight(1f).clip(CircleShape).background(if (mode == i) Color.White.copy(alpha = .2f) else Color.Transparent).clickable { set(i) }.padding(vertical = 9.dp), color = Color.White, textAlign = TextAlign.Center, fontWeight = if (mode == i) FontWeight.SemiBold else FontWeight.Normal) }
+        MODES.forEachIndexed { i, t -> Text(t, Modifier.weight(1f).clip(CircleShape).background(if (mode == i) Color.White.copy(alpha = .2f) else Color.Transparent).clickable(role = Role.Button) { set(i) }.padding(vertical = 9.dp), color = Color.White, textAlign = TextAlign.Center, fontWeight = if (mode == i) FontWeight.SemiBold else FontWeight.Normal) }
     }
     Spacer(Modifier.height(10.dp))
     NGlass(Modifier.fillMaxWidth().weight(1f)) {
@@ -407,14 +409,14 @@ private fun ColumnScope.LcHome(a: Acts) {
     }
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf("HITTA" to a.find, "TID" to a.time, "STIL" to a.stil).forEach { (t, f) -> Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF45474B)).clickable(onClick = f), contentAlignment = Alignment.Center) { Text(t, color = Color(0xFFD5D7DA), fontFamily = MONO6, fontSize = 12.sp, letterSpacing = 2.sp) } }
+        listOf("HITTA" to a.find, "TID" to a.time, "STIL" to a.stil).forEach { (t, f) -> Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF45474B)).clickable(role = Role.Button, onClick = f), contentAlignment = Alignment.Center) { Text(t, color = Color(0xFFD5D7DA), fontFamily = MONO6, fontSize = 12.sp, letterSpacing = 2.sp) } }
     }
 }
 
 @Composable
 private fun ColumnScope.LcHealth(a: Acts, mode: Int, set: (Int) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        MODES.forEachIndexed { i, t -> Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp)).background(if (mode == i) Color(0xFF6B6E73) else Color(0xFF45474B)).clickable { set(i) }, contentAlignment = Alignment.Center) { Text(t.uppercase(), color = Color(0xFFE5E7EA), fontFamily = MONO6, fontSize = 12.sp, letterSpacing = 2.sp) } }
+        MODES.forEachIndexed { i, t -> Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp)).background(if (mode == i) Color(0xFF6B6E73) else Color(0xFF45474B)).clickable(role = Role.Button) { set(i) }, contentAlignment = Alignment.Center) { Text(t.uppercase(), color = Color(0xFFE5E7EA), fontFamily = MONO6, fontSize = 12.sp, letterSpacing = 2.sp) } }
         Box(Modifier.height(40.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF8A1010)).clickable(onClick = a.sync).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) { Text("HÄMTA", color = Color.White, fontFamily = MONO6, fontSize = 11.sp) }
     }
     Spacer(Modifier.height(10.dp))
@@ -449,7 +451,7 @@ private val HAND6 = FontFamily.Cursive
 
 @Composable
 private fun Note(c: Color, rot: Float, m: Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) =
-    Column(m.rotate(rot).shadow(4.dp).background(c).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, content = content)
+    Column(m.rotate(rot).shadow(4.dp).background(c).then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, content = content)
 
 @Composable
 private fun ColumnScope.KlHome(a: Acts) {
@@ -530,7 +532,7 @@ private fun RayFrame(m: Modifier, onClick: () -> Unit) {
                 if (v > 0) drawLine(if (h == now) RP else RO, Offset(c.x + ca * (r0 + 10), c.y + sa * (r0 + 10)), Offset(c.x + ca * (r0 + 10 + l), c.y + sa * (r0 + 10 + l)), R * .04f, StrokeCap.Round)
             }
         }
-        Box(Modifier.fillMaxHeight(.44f).aspectRatio(240f / 286f).clip(RoundedCornerShape(22.dp)).clickable(onClick = onClick)) { DialImg(Modifier.fillMaxSize()) }
+        Box(Modifier.fillMaxHeight(.44f).aspectRatio(240f / 286f).clip(RoundedCornerShape(22.dp)).clickable(role = Role.Button, onClick = onClick)) { DialImg(Modifier.fillMaxSize()) }
     }
 }
 
@@ -550,13 +552,13 @@ private fun ColumnScope.RdHome(a: Acts) {
     }
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        listOf("Hitta" to a.find, "Tiden" to a.time, "Stil" to a.stil).forEach { (t, f) -> Box(Modifier.weight(1f).clip(CircleShape).border(1.dp, RD, CircleShape).clickable(onClick = f).padding(vertical = 10.dp), contentAlignment = Alignment.Center) { Text(t, color = RT, fontSize = 13.sp) } }
+        listOf("Hitta" to a.find, "Tiden" to a.time, "Stil" to a.stil).forEach { (t, f) -> Box(Modifier.weight(1f).clip(CircleShape).border(1.dp, RD, CircleShape).clickable(role = Role.Button, onClick = f).padding(vertical = 10.dp), contentAlignment = Alignment.Center) { Text(t, color = RT, fontSize = 13.sp) } }
     }
 }
 
 @Composable
 private fun RdCircle(m: Modifier, label: String, value: String, word: String, f: Float, click: () -> Unit) {
-    Column(m.clickable(onClick = click), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(m.clickable(role = Role.Button, onClick = click), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
             val g = grow6(f)
             Canvas(Modifier.fillMaxSize()) { val st = size.width * .09f; drawArc(Color(0xFF242A35), 135f, 270f, false, Offset(st, st), Size(size.width - 2 * st, size.height - 2 * st), style = Stroke(st, cap = StrokeCap.Round))
@@ -576,7 +578,7 @@ private fun ColumnScope.RdHealth(a: Acts, mode: Int, set: (Int) -> Unit) {
     Spacer(Modifier.height(8.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
         MODES.forEachIndexed { i, t -> val on = mode == i
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { set(i) }) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable(role = Role.Button) { set(i) }) {
                 Box(Modifier.size(if (on) 46.dp else 38.dp).clip(CircleShape).background(if (on) Brush.linearGradient(listOf(RO, RP)) else Brush.linearGradient(listOf(Color(0xFF1C212B), Color(0xFF1C212B)))), contentAlignment = Alignment.Center) { DockIconPub(listOf(3, 1, 4)[i], if (on) Color.White else RD, Modifier) }
                 Text(t, color = if (on) RT else RD, fontSize = 12.sp)
             } }

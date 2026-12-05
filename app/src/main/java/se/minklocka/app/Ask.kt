@@ -1,5 +1,7 @@
 package se.minklocka.app
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.animation.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -66,7 +68,7 @@ fun AskOverlay(s: Stil, js: (String) -> Unit) {
                     val fg = when { b.bad -> Color.White; b.main -> p.onAcc; else -> p.ink }
                     Text(b.label, Modifier.padding(top = if (i > 0) 8.dp else 0.dp).fillMaxWidth().clip(CircleShape).background(bg)
                         .then(if (!b.main && !b.bad) Modifier.border(1.dp, p.dim, CircleShape) else Modifier)
-                        .clickable { AskData.answer(i, js) }.padding(vertical = 13.dp),
+                        .clickable(role = Role.Button) { AskData.answer(i, js) }.padding(vertical = 13.dp),
                         color = fg, fontFamily = p.font, fontSize = 16.sp, fontWeight = if (b.main || b.bad) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center)
                 }
             }

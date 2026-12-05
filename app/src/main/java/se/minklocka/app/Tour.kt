@@ -1,5 +1,7 @@
 package se.minklocka.app
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -61,9 +63,9 @@ fun TourOverlay(s: Stil, onTab: (Int) -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { STEPS.indices.forEach { j -> Box(Modifier.size(if (j == k) 18.dp else 7.dp, 7.dp).clip(CircleShape).background(if (j == k) p.acc else p.dim.copy(alpha = .4f))) } }
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(if (k == 0) "Hoppa över" else "Tillbaka", Modifier.weight(1f).clip(CircleShape).border(1.dp, p.dim, CircleShape).clickable { if (k == 0) done() else i = k - 1 }.padding(vertical = 12.dp),
+                    Text(if (k == 0) "Hoppa över" else "Tillbaka", Modifier.weight(1f).clip(CircleShape).border(1.dp, p.dim, CircleShape).clickable(role = Role.Button) { if (k == 0) done() else i = k - 1 }.padding(vertical = 12.dp),
                         color = p.ink, fontSize = 15.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                    Text(if (k == STEPS.size - 1) "Klar" else "Nästa", Modifier.weight(1f).clip(CircleShape).background(p.acc).clickable { if (k == STEPS.size - 1) done() else i = k + 1 }.padding(vertical = 12.dp),
+                    Text(if (k == STEPS.size - 1) "Klar" else "Nästa", Modifier.weight(1f).clip(CircleShape).background(p.acc).clickable(role = Role.Button) { if (k == STEPS.size - 1) done() else i = k + 1 }.padding(vertical = 12.dp),
                         color = p.onAcc, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }

@@ -1,5 +1,7 @@
 package se.minklocka.app
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -7,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,7 +42,7 @@ private val PARTS = listOf("Så mäter klockan", "Steg", "Vilopuls", "Träningsp
 fun GuideButton(s: Stil, open: () -> Unit) {
     val p = pal(s)
     val ink = if (s == Stil.LCD) Color(0xFFE5E7EA) else p.ink
-    Row(Modifier.padding(top = 8.dp).fillMaxWidth().clip(CircleShape).border(1.dp, ink.copy(alpha = .35f), CircleShape).clickable(onClick = open).padding(vertical = 11.dp),
+    Row(Modifier.padding(top = 8.dp).fillMaxWidth().clip(CircleShape).border(1.dp, ink.copy(alpha = .35f), CircleShape).clickable(role = Role.Button, onClick = open).padding(vertical = 11.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(22.dp).clip(CircleShape).background(p.acc), contentAlignment = Alignment.Center) { Text("?", color = p.onAcc, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
         Spacer(Modifier.width(10.dp))
@@ -58,11 +61,11 @@ fun HealthGuide(s: Stil, js: (String) -> Unit) {
         Column(Modifier.fillMaxSize().background(bg).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}.statusBarsPadding().navigationBarsPadding().padding(horizontal = 18.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Så fungerar hälsan", Modifier.weight(1f), color = p.ink, fontFamily = p.font, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Text("Stäng", Modifier.clip(CircleShape).background(p.acc).clickable { WatchState.guide = -1 }.padding(horizontal = 16.dp, vertical = 9.dp), color = p.onAcc, fontFamily = p.font, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("Stäng", Modifier.clip(CircleShape).background(p.acc).clickable(role = Role.Button) { WatchState.guide = -1 }.padding(horizontal = 16.dp, vertical = 9.dp), color = p.onAcc, fontFamily = p.font, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
             Row(Modifier.padding(vertical = 12.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PARTS.forEachIndexed { i, t ->
-                    Text(t, Modifier.clip(CircleShape).background(if (part == i) p.acc else p.dim.copy(alpha = .16f)).clickable { part = i }.padding(horizontal = 14.dp, vertical = 8.dp),
+                    Text(t, Modifier.minimumInteractiveComponentSize().clip(CircleShape).background(if (part == i) p.acc else p.dim.copy(alpha = .16f)).clickable(role = Role.Button) { part = i }.padding(horizontal = 14.dp, vertical = 8.dp),
                         color = if (part == i) p.onAcc else p.ink, fontFamily = p.font, fontSize = 14.sp, fontWeight = if (part == i) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
                 }
             }
@@ -88,10 +91,10 @@ fun HealthGuide(s: Stil, js: (String) -> Unit) {
 @Composable
 private fun HowItWorks(p: Pal) {
     Big(p, "Klockan mäter två saker hela dagen. Appen hämtar dem och visar dem här.")
-    How(p, "👟", "Steg", "En liten rörelsesensor känner när armen svänger fram och tillbaka när du går. Varje sväng räknas som ett steg.")
-    How(p, "❤️", "Puls", "På baksidan lyser ett grönt ljus in i huden. Blodet pulserar för varje hjärtslag, och klockan räknar slagen per minut. Den mäter av sig själv flera gånger om dagen, eller när du startar en mätning.")
-    How(p, "🔄", "Hämtning", "Appen hämtar siffrorna från klockan ungefär var 20:e minut, även när appen är stängd. Klockan sparar ungefär en vecka bakåt.")
-    How(p, "💡", "Tips", "Ha klockan lagom tight, ett finger ovanför handledsknölen. Sitter den löst blir pulsen fel.")
+    How(p, 0, "Steg", "En liten rörelsesensor känner när armen svänger fram och tillbaka när du går. Varje sväng räknas som ett steg.")
+    How(p, 1, "Puls", "På baksidan lyser ett grönt ljus in i huden. Blodet pulserar för varje hjärtslag, och klockan räknar slagen per minut. Den mäter av sig själv flera gånger om dagen, eller när du startar en mätning.")
+    How(p, 2, "Hämtning", "Appen hämtar siffrorna från klockan ungefär var 20:e minut, även när appen är stängd. Klockan sparar ungefär en vecka bakåt.")
+    How(p, 3, "Tips", "Ha klockan lagom tight, ett finger ovanför handledsknölen. Sitter den löst blir pulsen fel.")
 }
 
 @Composable
@@ -127,7 +130,7 @@ private fun TrainPart(p: Pal, js: (String) -> Unit) {
     val now = WatchState.pulseDay.filter { it in 30..220 }.lastOrNull()
     if (max == null) Big(p, "Träningspuls räknas från din ålder. Fyll i den, så visas dina egna siffror här.")
     else Big(p, "Din maxpuls är ungefär $max slag per minut (räknat från din ålder, $age år).")
-    Text(if (max == null) "Fyll i din ålder" else "Ändra ålder", Modifier.padding(bottom = 12.dp).clip(CircleShape).background(p.acc).clickable { WatchState.guide = -1; js("hlInfo('me')") }.padding(horizontal = 18.dp, vertical = 10.dp),
+    Text(if (max == null) "Fyll i din ålder" else "Ändra ålder", Modifier.padding(bottom = 12.dp).clip(CircleShape).background(p.acc).clickable(role = Role.Button) { WatchState.guide = -1; js("hlInfo('me')") }.padding(horizontal = 18.dp, vertical = 10.dp),
         color = p.onAcc, fontFamily = p.font, fontWeight = FontWeight.Bold, fontSize = 15.sp)
     val m = (max ?: 185).toFloat()
     Scale(p, listOf(Zone(m * .3f, m * .5f, BLUE, "Vila"), Zone(m * .5f, m * .7f, GREEN, "Lätt"), Zone(m * .7f, m * .85f, YELLOW, "Hård"), Zone(m * .85f, m, RED, "Max")), m * .3f, m,
@@ -146,9 +149,9 @@ private fun Big(p: Pal, t: String) {
 }
 
 @Composable
-private fun How(p: Pal, icon: String, t: String, d: String) {
+private fun How(p: Pal, icon: Int, t: String, d: String) {
     Row(Modifier.padding(bottom = 12.dp).fillMaxWidth().clip(RoundedCornerShape(maxOf(p.r, 12.dp))).background(p.dim.copy(alpha = .1f)).padding(14.dp)) {
-        Text(icon, fontSize = 26.sp, modifier = Modifier.padding(end = 12.dp))
+        Box(Modifier.padding(end = 12.dp).size(40.dp).clip(CircleShape).background(p.acc.copy(alpha = .18f)), contentAlignment = Alignment.Center) { GIcon(icon, p.ink) }
         Column { Text(t, color = p.ink, fontFamily = p.font, fontWeight = FontWeight.Bold, fontSize = 16.sp); Text(d, color = p.ink.copy(alpha = .85f), fontSize = 14.sp, lineHeight = 19.sp) }
     }
 }
@@ -203,3 +206,39 @@ private fun Scale(p: Pal, zones: List<Zone>, lo: Float, hi: Float, v: Float?, ti
 }
 
 private fun fmtN(n: Int): String = String.format(java.util.Locale.ROOT, "%,d", n).replace(',', ' ')
+
+/** Ritade ikoner i samma linjestil som menyn (2 px linje, runda ändar). */
+@Composable
+private fun GIcon(k: Int, c: Color) {
+    Canvas(Modifier.size(22.dp)) {
+        val u = size.width / 24f
+        val st = androidx.compose.ui.graphics.drawscope.Stroke(2f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        when (k) {
+            0 -> { // två fotavtryck
+                drawOval(c, Offset(4f * u, 3f * u), Size(6f * u, 9f * u), style = st)
+                drawCircle(c, 1.8f * u, Offset(7f * u, 15.5f * u), style = st)
+                drawOval(c, Offset(14f * u, 7f * u), Size(6f * u, 9f * u), style = st)
+                drawCircle(c, 1.8f * u, Offset(17f * u, 19.5f * u), style = st)
+            }
+            1 -> { // hjärta med pulslinje
+                val h = Path().apply { moveTo(12f * u, 20f * u); cubicTo(3f * u, 14f * u, 2f * u, 8f * u, 6f * u, 5f * u); cubicTo(9f * u, 3f * u, 11f * u, 5f * u, 12f * u, 7f * u); cubicTo(13f * u, 5f * u, 15f * u, 3f * u, 18f * u, 5f * u); cubicTo(22f * u, 8f * u, 21f * u, 14f * u, 12f * u, 20f * u); close() }
+                drawPath(h, c, style = st)
+                val l = Path().apply { moveTo(6f * u, 12f * u); lineTo(9f * u, 12f * u); lineTo(11f * u, 9f * u); lineTo(13f * u, 15f * u); lineTo(15f * u, 12f * u); lineTo(18f * u, 12f * u) }
+                drawPath(l, c, style = st)
+            }
+            2 -> { // två pilar i en ring: hämtning
+                drawArc(c, 200f, 140f, false, Offset(4f * u, 4f * u), Size(16f * u, 16f * u), style = st)
+                drawArc(c, 20f, 140f, false, Offset(4f * u, 4f * u), Size(16f * u, 16f * u), style = st)
+                val a1 = Path().apply { moveTo(19.5f * u, 4.5f * u); lineTo(19.8f * u, 9f * u); lineTo(15.5f * u, 8.5f * u) }
+                val a2 = Path().apply { moveTo(4.5f * u, 19.5f * u); lineTo(4.2f * u, 15f * u); lineTo(8.5f * u, 15.5f * u) }
+                drawPath(a1, c, style = st); drawPath(a2, c, style = st)
+            }
+            else -> { // glödlampa: tips
+                drawCircle(c, 6.5f * u, Offset(12f * u, 9.5f * u), style = st)
+                drawLine(c, Offset(9.5f * u, 18f * u), Offset(14.5f * u, 18f * u), 2f * u, StrokeCap.Round)
+                drawLine(c, Offset(10.5f * u, 21f * u), Offset(13.5f * u, 21f * u), 2f * u, StrokeCap.Round)
+                drawLine(c, Offset(12f * u, 16f * u), Offset(12f * u, 12f * u), 2f * u, StrokeCap.Round)
+            }
+        }
+    }
+}

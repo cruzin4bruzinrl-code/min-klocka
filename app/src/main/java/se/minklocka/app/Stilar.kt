@@ -2,6 +2,8 @@
 
 package se.minklocka.app
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -264,7 +266,7 @@ fun StilPicker(open: Boolean, cur: Stil, onPick: (Stil) -> Unit, onClose: () -> 
                     Text("Bygge $bygge", color = Color(0xFF9AA0B4), fontSize = 13.sp)
                 }
                 Text("Hela appen byter uppställning, meny och rörelser.", color = Color(0xFF9AA0B4), fontSize = 14.sp)
-                Text("Visa genomgång av appen", Modifier.padding(top = 10.dp).clip(CircleShape).background(Color(0xFF262B38)).clickable { WatchState.picking = false; WatchState.touring = true }.padding(horizontal = 14.dp, vertical = 8.dp), color = Color(0xFF8AB4FF), fontSize = 14.sp)
+                Text("Visa genomgång av appen", Modifier.padding(top = 10.dp).clip(CircleShape).background(Color(0xFF262B38)).clickable(role = Role.Button) { WatchState.picking = false; WatchState.touring = true }.padding(horizontal = 14.dp, vertical = 8.dp), color = Color(0xFF8AB4FF), fontSize = 14.sp)
                 Spacer(Modifier.height(14.dp))
                 SEX.forEachIndexed { i, s ->
                     val shown = reveal(380, 50 * i)
@@ -273,7 +275,7 @@ fun StilPicker(open: Boolean, cur: Stil, onPick: (Stil) -> Unit, onClose: () -> 
                         Modifier.graphicsLayer { alpha = shown; translationY = (1 - shown) * 40f }.fillMaxWidth().padding(vertical = 5.dp)
                             .clip(RoundedCornerShape(20.dp)).background(if (on) Color(0xFF262B38) else Color(0xFF1B1E26))
                             .border(if (on) 2.dp else 0.dp, if (on) Color(0xFF8AB4FF) else Color.Transparent, RoundedCornerShape(20.dp))
-                            .clickable { onPick(s) }.padding(12.dp),
+                            .clickable(role = Role.Button) { onPick(s) }.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         MiniPreview(s, Modifier.size(64.dp, 112.dp).clip(RoundedCornerShape(12.dp)))
@@ -527,7 +529,7 @@ private fun TdRule() = Box(Modifier.fillMaxWidth().padding(vertical = 10.dp).hei
 
 @Composable
 private fun TdLink(t: String, onClick: () -> Unit) {
-    Text(t, Modifier.clickable(onClick = onClick).padding(vertical = 6.dp), color = TD_RED, fontFamily = SERIF, fontSize = 16.sp, textDecoration = TextDecoration.Underline)
+    Text(t, Modifier.clickable(role = Role.Button, onClick = onClick).padding(vertical = 6.dp), color = TD_RED, fontFamily = SERIF, fontSize = 16.sp, textDecoration = TextDecoration.Underline)
 }
 
 @Composable
@@ -644,7 +646,7 @@ private fun Tile(i: Int, color: Color, m: Modifier, onClick: (() -> Unit)? = nul
     var open by remember { mutableStateOf(false) }
     Column(
         m.graphicsLayer { scaleX = sc; scaleY = sc; alpha = al }.clip(RoundedCornerShape(26.dp)).background(color)
-            .clickable { if (more != null) open = !open else onClick?.invoke() }.animateContentSize(spring(dampingRatio = .8f, stiffness = 300f)).padding(16.dp)
+            .clickable(role = Role.Button) { if (more != null) open = !open else onClick?.invoke() }.animateContentSize(spring(dampingRatio = .8f, stiffness = 300f)).padding(16.dp)
     ) {
         content()
         if (open && more != null) { Spacer(Modifier.height(10.dp)); more() }
@@ -957,7 +959,7 @@ private fun NorrskenHome(a: Acts) {
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf("Hitta" to a.find, "Ställ tiden" to a.time, "Stil" to a.stil).forEach { (t, f) ->
-                Box(Modifier.weight(1f).clip(CircleShape).background(Color.White.copy(alpha = .12f)).border(1.dp, Color.White.copy(alpha = .2f), CircleShape).clickable(onClick = f).padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.weight(1f).clip(CircleShape).background(Color.White.copy(alpha = .12f)).border(1.dp, Color.White.copy(alpha = .2f), CircleShape).clickable(role = Role.Button, onClick = f).padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
                     Text(t, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
@@ -1111,7 +1113,7 @@ private fun PrickHome(a: Acts) {
         Spacer(Modifier.height(18.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("HITTA" to a.find, "TID" to a.time, "TAVLOR" to a.dials, "STIL" to a.stil).forEach { (t, f) ->
-                Box(Modifier.weight(1f).border(1.dp, Color(0xFF3A3A3A), RoundedCornerShape(8.dp)).clickable(onClick = f).padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.weight(1f).border(1.dp, Color(0xFF3A3A3A), RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = f).padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
                     Text(t, color = PR_TXT, fontFamily = MONO, fontSize = 11.sp, letterSpacing = 1.sp)
                 }
             }
