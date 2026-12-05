@@ -1,0 +1,12 @@
+MATERIAL_1: knappar=26 flikar=0 valda=1
+MATERIAL lever: 2455
+COCKPIT_1: knappar=6 flikar=0 valda=2
+COCKPIT lever: 2455
+NORRSKEN_1: knappar=6 flikar=0 valda=2
+NORRSKEN lever: 2455
+LCD_1: knappar=6 flikar=0 valda=2
+LCD lever: 2455
+KLADD_1: knappar=7 flikar=0 valda=2
+KLADD lever: 2455
+RADAR_1: knappar=6 flikar=0 valda=2
+RADAR lever: 2455
