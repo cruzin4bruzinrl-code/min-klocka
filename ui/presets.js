@@ -130,9 +130,9 @@ const DIGITAL=[
 
 
 
-,{key:'prov_typer6',top:1,exp:1,name:'Prov: typer 6',desc:'Tillfälligt provtest. Typ 38, 39, 40, 41 och 43 på var sin rad. Skriv vad varje rad visar.',c1:'#39ff88',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'solid',c:'#000000'},
-  deco:[TX('TYP 38',120,8,12,'pb','#9aa0ac','c',1),TX('TYP 39',120,54,12,'pb','#9aa0ac','c',1),TX('TYP 40',120,100,12,'pb','#9aa0ac','c',1),TX('TYP 41',120,146,12,'pb','#9aa0ac','c',1),TX('TYP 43',120,192,12,'pb','#9aa0ac','c',1),TX('STEG NU',60,246,11,'pb','#9aa0ac','c',2)],
-  els:[{k:'probe',t:38,x:120,y:24,s:22,n:10,plain:1,c:'#ffb347'},{k:'probe',t:39,x:120,y:70,s:22,n:10,plain:1,c:'#5cc8ff'},{k:'probe',t:40,x:120,y:116,s:22,n:10,plain:1,c:'#39ff88'},{k:'probe',t:41,x:120,y:162,s:22,n:10,plain:1,c:'#ff6b9a'},{k:'probe',t:43,x:120,y:208,s:22,n:10,plain:1,c:'#c39bff'},vl('steps',170,244,20,'pb','#ffffff','')]}}
+,{key:'prov_typer7',top:1,exp:1,name:'Prov: typer 7',desc:'Tillfälligt provtest. Typ 44, 45, 46, 47 och 49 på var sin rad. Skriv vad varje rad visar.',c1:'#39ff88',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'solid',c:'#000000'},
+  deco:[TX('TYP 44',120,8,12,'pb','#9aa0ac','c',1),TX('TYP 45',120,54,12,'pb','#9aa0ac','c',1),TX('TYP 46',120,100,12,'pb','#9aa0ac','c',1),TX('TYP 47',120,146,12,'pb','#9aa0ac','c',1),TX('TYP 49',120,192,12,'pb','#9aa0ac','c',1),TX('STEG NU',60,246,11,'pb','#9aa0ac','c',2)],
+  els:[{k:'probe',t:44,x:120,y:24,s:22,n:10,plain:1,c:'#ffb347'},{k:'probe',t:45,x:120,y:70,s:22,n:10,plain:1,c:'#5cc8ff'},{k:'probe',t:46,x:120,y:116,s:22,n:10,plain:1,c:'#39ff88'},{k:'probe',t:47,x:120,y:162,s:22,n:10,plain:1,c:'#ff6b9a'},{k:'probe',t:49,x:120,y:208,s:22,n:10,plain:1,c:'#c39bff'},vl('steps',170,244,20,'pb','#ffffff','')]}}
 
 ];
 DIGITAL.forEach((d,i)=>{d.def.els=d.def.els.filter(e=>e.k!=='orbit');d.def.els.forEach(e=>{if(e.k==='hands'&&e.sec!==false)e.sec=1;});   // alla visartavlor får sekundvisare (önskat); den stegar en gång per sekund, mjukare än så kan klockan inte   // inga små snurrande saker: klockan stegar dem, så de rycker
