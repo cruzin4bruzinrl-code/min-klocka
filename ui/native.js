@@ -50,7 +50,9 @@
       const week=[],days=[];
       for(let i=6;i>=0;i--){const d=hdayAgo(i),v=hlTotal(HL.days[hymd(d)]);week.push(v==null?-1:v);days.push(i===0?'Idag':HWD[d.getDay()]);}
       const hr=(t.hr||[]).map(r=>r[2]);
-      const st=hlTotal(t);
+      let st=hlTotal(t);
+      // stegen som klockan skickar direkt när du går, så att appen inte står still mellan hämtningarna
+      const ls=window.liveSteps;if(ls&&ls.d===new Date().toDateString()&&ls.v>(st||0)){const add=ls.v-(st||0);hours[new Date().getHours()]+=add;st=ls.v;}
       const o={age:g.age||0,steps:st==null?-1:st,pulse:hr.length?hr[hr.length-1]:-1,goal:g.steps||8000,hours:hours,week:week,days:days,hr:hr};
       const s=JSON.stringify(o);if(s!==last){last=s;N.putHealth(s);}
     }catch(e){}
