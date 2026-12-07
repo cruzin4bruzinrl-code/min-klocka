@@ -3199,7 +3199,7 @@ function onWatchEvent(cmd,key,d){
     spo2=String(d[0]);$('stPulseAt').textContent='Syre '+spo2+' %, mätt '+hm(d[4],d[5]);measureTick();
     if(d[0]!==onWatchEvent.lastO){onWatchEvent.lastO=d[0];log('Syremättnad från klockan: '+d[0]+' % ('+hex(d)+')');}
   }else if(key===0xAC&&d.length>=4){
-    const s=(d[0]<<24|d[1]<<16|d[2]<<8|d[3])>>>0;$('stSteps').textContent=s.toLocaleString('sv-SE');setLiveVal('steps',s);
+    const s=(d[0]<<24|d[1]<<16|d[2]<<8|d[3])>>>0;$('stSteps').textContent=s.toLocaleString('sv-SE');setLiveVal('steps',s);window.liveSteps={v:s,d:new Date().toDateString()};
     if(s!==onWatchEvent.lastS){onWatchEvent.lastS=s;log('Steg från klockan: '+s+' ('+hex(d)+')');}
   }
 }
@@ -3567,7 +3567,7 @@ $('edSend').addEventListener('click',async()=>{if(!ed||busy)return;const rec=edS
   cat='m';closeEditor();renderGrid();pickDial('m:'+rec.id,true);$('btnSend').click();});
 
 // ================= favoriter, provresultat, delning, verktyg och annat runt omkring =================
-const APPV=81;
+const APPV=82;
 const FAVLS='minklocka.fav.v1', RESLS='minklocka.resultat.v1', PLLS='minklocka.plats.v1', CNTLS='minklocka.nedrakning.v1', SELLS='minklocka.vald.v1';
 function lsGet(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==null?def:v;}catch(e){return def;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
@@ -4914,7 +4914,9 @@ window.ngHideGuide=hideGuide;
       const week=[],days=[];
       for(let i=6;i>=0;i--){const d=hdayAgo(i),v=hlTotal(HL.days[hymd(d)]);week.push(v==null?-1:v);days.push(i===0?'Idag':HWD[d.getDay()]);}
       const hr=(t.hr||[]).map(r=>r[2]);
-      const st=hlTotal(t);
+      let st=hlTotal(t);
+      // stegen som klockan skickar direkt när du går, så att appen inte står still mellan hämtningarna
+      const ls=window.liveSteps;if(ls&&ls.d===new Date().toDateString()&&ls.v>(st||0)){const add=ls.v-(st||0);hours[new Date().getHours()]+=add;st=ls.v;}
       const o={age:g.age||0,steps:st==null?-1:st,pulse:hr.length?hr[hr.length-1]:-1,goal:g.steps||8000,hours:hours,week:week,days:days,hr:hr};
       const s=JSON.stringify(o);if(s!==last){last=s;N.putHealth(s);}
     }catch(e){}
