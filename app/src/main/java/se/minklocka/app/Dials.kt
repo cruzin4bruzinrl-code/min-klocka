@@ -69,6 +69,7 @@ private val CATS = listOf("Alla", "Favoriter", "Digitala", "Analoga", "Mina")
 /** Urtavlor i riktig Android-kod, i vald stils färger, typsnitt och former. */
 @Composable
 fun DialsScreen(s: Stil, js: (String) -> Unit) {
+    if (s == Stil.GEMINI) { GxDials(js); return }
     val pc = pal(s)
     // LCD: kortet är grönt med mörk text, men resten ligger på mörkt hölje och behöver ljus text
     val p = if (s == Stil.LCD) Pal(pc.bg, pc.card, Color(0xFFE5E7EA), Color(0xFF9A9DA2), Color(0xFFA3B38C), Color(0xFF1C2416), pc.good, pc.warn, pc.bad, pc.font, pc.r, pc.border, pc.borderCol) else pc

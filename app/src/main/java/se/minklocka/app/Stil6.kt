@@ -105,7 +105,7 @@ private val NAV6 = listOf("Klocka", "Hälsa", "Urtavlor", "Verktyg", "Mer")
 @Composable
 fun Nav6(s: Stil, tab: Int, onTab: (Int) -> Unit) {
     when (s) {
-        Stil.GEMINI -> GmNav(tab, onTab)
+        Stil.GEMINI -> GxNav(tab, onTab)
         Stil.MATERIAL -> NavigationBar {
             NAV6.forEachIndexed { i, l -> NavigationBarItem(selected = tab == i, onClick = { onTab(i) }, icon = { DockIconPub(i, LocalContentColor.current, Modifier) }, label = { Text(l) }) }
         }
@@ -170,7 +170,7 @@ fun Nav6(s: Stil, tab: Int, onTab: (Int) -> Unit) {
 fun Home6(s: Stil, a: Acts) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
         when (s) {
-            Stil.GEMINI -> GmHome(a)
+            Stil.GEMINI -> GxHome(a)
             Stil.MATERIAL -> CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { MatHome(a) }
             Stil.COCKPIT -> CkHome(a)
             Stil.NORRSKEN -> NsHome(a)
@@ -186,7 +186,7 @@ fun Health6(s: Stil, a: Acts) {
     var mode by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
         when (s) {
-            Stil.GEMINI -> GmHealth(a, mode) { mode = it }
+            Stil.GEMINI -> GxHealth(a, mode) { mode = it }
             Stil.MATERIAL -> CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { MatHealth(a, mode) { mode = it } }
             Stil.COCKPIT -> CkHealth(a, mode) { mode = it }
             Stil.NORRSKEN -> NsHealth(a, mode) { mode = it }
