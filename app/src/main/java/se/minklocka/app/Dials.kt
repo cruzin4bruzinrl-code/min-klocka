@@ -112,7 +112,7 @@ fun DialsScreen(s: Stil, js: (String) -> Unit) {
         Row(Modifier.padding(vertical = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CATS.forEachIndexed { i, t -> Chip(p, t, cat == i) { cat = i } }
         }
-        if (all.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Ritar urtavlorna …", color = p.dim, fontFamily = p.font) }
+        if (all.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Column(horizontalAlignment = Alignment.CenterHorizontally) { if (s == Stil.GEMINI) { GmDots(); Spacer(Modifier.height(12.dp)) }; Text(if (s == Stil.GEMINI) "Ritar urtavlorna" else "Ritar urtavlorna …", color = p.dim, fontFamily = p.font) } }
         else LazyVerticalGrid(GridCells.Fixed(3), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
             if (cat == 0 || cat == 4) {
                 item { NewTile(p, "+", "Skapa egen") { js("openEditor(null)") } }
