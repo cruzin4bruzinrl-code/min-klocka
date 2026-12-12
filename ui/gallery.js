@@ -1,5 +1,5 @@
 // ---------- galleri: digitala (ritas här), analoga (färdiga filer) och egna ----------
-const FONTLOAD=['500 20px PoppinsApp','700 20px PoppinsApp','300 20px PoppinsLight','700 20px LoraBold','700 20px MonoBold','700 20px CondBold','400 20px BebasApp','400 20px OrbitronApp','400 20px PacificoApp','400 20px PixelApp','400 20px MonotonApp','400 20px AbrilApp','400 20px BungeeApp','400 20px MajorMonoApp','400 20px AudiowideApp','400 20px RighteousApp'];
+const FONTLOAD=['500 20px PoppinsApp','700 20px PoppinsApp','300 20px PoppinsLight','700 20px LoraBold','700 20px MonoBold','700 20px CondBold','400 20px BebasApp','400 20px OrbitronApp','400 20px PacificoApp','400 20px PixelApp','400 20px MonotonApp','400 20px AbrilApp','400 20px BungeeApp','400 20px MajorMonoApp','400 20px AudiowideApp','400 20px RighteousApp','400 20px LobsterApp','400 20px AntonApp','400 20px RubikMonoApp','400 20px FredokaApp','400 20px PlayfairApp','400 20px SilkApp','400 20px TekoApp','400 20px StencilApp'];
 const LSKEY='minklocka.mina.v1';
 let MINE=[], cat='all', cur=null, photoCache={};
 // Förhandsvisningen går som en riktig klocka: rätt tid varje sekund, och riktiga värden från klockan där de finns.
