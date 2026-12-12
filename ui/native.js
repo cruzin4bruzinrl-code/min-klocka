@@ -83,3 +83,45 @@
   const go=()=>{mo.observe(document.body,{subtree:true,childList:true,characterData:true});document.querySelectorAll('.prog,[id^="st"]').forEach(fix);};
   if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
 })();
+
+// Tripo-prickar: medan man väntar på sitt verk byggs klockan upp i 3D av svävande prickar
+(function(){
+  let P=null;
+  function cloud(){if(P)return P;P=[];let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+    const add=(x,y,z)=>{let u,v,w;do{u=r()*2-1;v=r()*2-1;w=r()*2-1;}while(u*u+v*v+w*w>1);P.push([x,y,z,u*1.7,v*1.7,w*1.7,r()*.45,r()*6.28]);};
+    const hw=.5,hh=.6,rad=.16,ins=(x,y)=>{const dx=Math.max(Math.abs(x)-(hw-rad),0),dy=Math.max(Math.abs(y)-(hh-rad),0);return dx*dx+dy*dy<=rad*rad;};
+    for(let y=-hh;y<=hh;y+=.055)for(let x=-hw;x<=hw;x+=.055)if(ins(x,y))add(x,y,.11);
+    for(let i=0;i<150;i++){const t=i/150*Math.PI*2;let x=Math.max(-hw,Math.min(hw,Math.cos(t)*hw*1.4)),y=Math.max(-hh,Math.min(hh,Math.sin(t)*hh*1.4));const k=ins(x,y)?1:.97;add(x*k,y*k,-.11);add(x*k,y*k,0);}
+    for(const sg of[-1,1])for(let t=0;t<=1;t+=.09)for(let x=-.31;x<=.31;x+=.07)add(x,sg*(hh+t*.55),-.05-t*t*.45);
+    for(let i=0;i<14;i++){const t=i/14*Math.PI*2;add(hw+.05,-.12+Math.cos(t)*.07,Math.sin(t)*.07);}
+    return P;}
+  const C=[[66,133,244],[155,114,203],[217,101,112]];
+  const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+  window.TripoCloud=function(host){
+    const cv=document.createElement('canvas');cv.className='tripo';cv.setAttribute('aria-label','Klockan byggs upp av prickar');cv.setAttribute('role','img');host.appendChild(cv);
+    const o={cv,p:null,shown:0,t0:performance.now(),stop:false};
+    const dpr=Math.min(2,window.devicePixelRatio||1);
+    function fr(now){if(o.stop)return;const W=cv.clientWidth||180,H=cv.clientHeight||180;if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr;}
+      const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);const t=(now-o.t0)/1000;
+      const tgt=o.p==null?Math.min(.92,t/7)+Math.sin(t*1.3)*.04:o.p;o.shown+=(tgt-o.shown)*.08;const p=o.shown;
+      const cx=W/2,cy=H/2,sc=Math.min(W,H)*.42,yaw=Math.sin(t*.55)*.7,pit=.28+Math.sin(t*.37)*.08,cyw=Math.cos(yaw),syw=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
+      const gr=g.createRadialGradient(cx,cy,0,cx,cy,sc*1.5);gr.addColorStop(0,'rgba(155,114,203,'+(.3*p+.08)+')');gr.addColorStop(1,'rgba(155,114,203,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+      for(const q of cloud()){let e=Math.max(0,Math.min(1,(p-q[6])/.55));e=e*e*(3-2*e);const dr=(1-e)*.06+.008;
+        const x=q[3]+(q[0]-q[3])*e+Math.sin(t*1.7+q[7])*dr,y=q[4]+(q[1]-q[4])*e+Math.cos(t*1.3+q[7])*dr,z=q[5]+(q[2]-q[5])*e;
+        const x1=x*cyw+z*syw,z1=-x*syw+z*cyw,y2=y*cp-z1*sp,z2=y*sp+z1*cp,f=3.2/(3.2+z2),px=cx+x1*sc*f,py=cy+y2*sc*f;
+        const k=Math.max(0,Math.min(1,(q[1]+.9)/1.8)),c=k<.5?mix(C[0],C[1],k*2):mix(C[1],C[2],(k-.5)*2),near=Math.max(.25,Math.min(1,(1.2-z2)/2.4)),rad=(1.1+1.6*near)*(.7+.3*e);
+        g.fillStyle='rgba('+c+','+(.18*(.4+.6*e))+')';g.beginPath();g.arc(px,py,rad*2.2,0,7);g.fill();
+        g.fillStyle='rgba('+c+','+(.45+.55*near)+')';g.beginPath();g.arc(px,py,rad,0,7);g.fill();}
+      requestAnimationFrame(fr);}
+    requestAnimationFrame(fr);return o;};
+  // Visas av sig själv när en bild ritas av AI eller en urtavla skickas
+  const watch=[['stAI',t=>/^Ritar bilden/.test(t)?null:false],['stProg',t=>/^(Förbereder|Skickar|Väntar)/.test(t)?((m=>m?+m[1]/100:0)(t.match(/(\d{1,3}) ?%/))):false]];
+  const live={};
+  function upd(){for(const [id,f] of watch){const el=document.getElementById(id);if(!el)continue;const v=f((el.textContent||'').trim());
+    if(v===false){if(live[id]){const o=live[id];const gc=el.closest('.glass');if(gc)gc.classList.remove('gglow');o.box.classList.add('out');setTimeout(()=>{o.stop=true;o.box.remove();},400);delete live[id];}continue;}
+    if(!live[id]){const box=document.createElement('div');box.className='tripo-box';el.parentNode.insertBefore(box,el);const o=TripoCloud(box);o.box=box;live[id]=o;const gc=el.closest('.glass');if(gc)gc.classList.add('gglow');}
+    live[id].p=v;}}
+  const mo=new MutationObserver(upd);
+  const go=()=>{['stAI','stProg'].forEach(id=>{const el=document.getElementById(id);if(el)mo.observe(el,{childList:true,characterData:true,subtree:true});});};
+  if(document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go);
+})();
