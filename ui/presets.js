@@ -125,24 +125,12 @@ const DIGITAL=[
 
 
 
-,{key:'ny_nixie',top:1,name:'Nixie',desc:'Glödande orange siffror i glasrör, som en gammal nixie-klocka. Stegen under.',c1:'#ff9a3c',c2:'#120a06',fresh:2,pr:1,def:{bg:{t:'solid',c:'#120a06'},
-   deco:[R(14,50,212,120,16,'#1e120b'),TX('STEG',120,196,12,'pb','#8a6a50','c',3)],
-   els:[tm(120,66,72,'nx','#ff9a3c'),vl('steps',120,214,34,'nx','#ff9a3c','')]}}
-,{key:'ny_flygplats',top:1,name:'Flygplats',desc:'Fällsiffror som på en avgångstavla, med stegen under i maskinskrift.',c1:'#f2c94c',c2:'#1a1b1e',fresh:2,pr:1,def:{bg:{t:'solid',c:'#1a1b1e'},
-   deco:[TX('AVGÅNG',22,22,12,'mo','#f2c94c','l',2),TX('STEG',22,196,12,'mo','#f2c94c','l',2)],
-   els:[tm(120,60,76,'fl','#f4f4f4'),vl('steps',120,218,30,'mo','#f4f4f4','')]}}
-,{key:'ny_prickskylt',top:1,name:'Prickskylt',desc:'Gula prick-siffror som en busskylt: tid, steg och puls.',c1:'#ffb02e',c2:'#050505',fresh:2,pr:1,def:{bg:{t:'solid',c:'#050505'},
-   deco:[TX('STEG',22,186,12,'mo','#7a4a10','l',2),TX('PULS',150,186,12,'mo','#7a4a10','l',2)],
-   els:[tm(120,60,56,'dm','#ffb02e'),vl('steps',70,208,24,'dm','#ffb02e',''),vl('pulse',192,208,24,'dm','#ffb02e','')]}}
-,{key:'ny_tavla',top:1,name:'Tavla',desc:'Krita på grön skoltavla: tid och steg.',c1:'#f4f6f2',c2:'#1f3a2c',fresh:2,pr:1,def:{bg:{t:'solid',c:'#1f3a2c'},
-   deco:[R(8,8,224,270,10,'#244433'),TX('steg',120,190,16,'ch','#d8e6dc','c',1)],
-   els:[tm(120,60,76,'ch','#f4f6f2'),vl('steps',120,214,36,'ch','#f4f6f2','')]}}
-,{key:'ny_domino',top:1,name:'Domino',desc:'Tiden som dominobrickor, med puls och kalorier under.',c1:'#f5f1e6',c2:'#0d1b2a',fresh:2,pr:1,def:{bg:{t:'solid',c:'#0d1b2a'},
-   deco:[TX('PULS',60,208,12,'pb','#7b8ca3','c',3),TX('KCAL',180,208,12,'pb','#7b8ca3','c',3)],
-   els:[tm(120,70,74,'do','#f5f1e6'),vl('pulse',60,226,30,'pb','#ff6b6b',''),vl('kcal',180,226,30,'pb','#ffd166','')]}}
-,{key:'ny_smalsport',top:1,name:'Smal sport',desc:'Smal fet tid i två rader med röd kant, och stora siffror för steg och puls.',c1:'#e10600',c2:'#0a0a0a',fresh:2,pr:1,def:{bg:{t:'solid',c:'#0a0a0a'},
-   deco:[R(0,0,10,286,0,'#e10600'),TX('STEG',28,196,12,'cb','#8a8a8a','l',2),TX('PULS',150,196,12,'cb','#8a8a8a','l',2)],
-   els:[tm(128,30,96,'cb','#ffffff',{lay:'stack',gap:0}),vl('steps',76,214,34,'cb','#ffffff',''),vl('pulse',188,214,34,'cb','#e10600','')]}}
+,{key:'ny_nixie',top:1,name:'Nixie',desc:'Glödande orange siffror i glasrör, som en gammal nixie-klocka. Stegen under.',c1:'#ff9a3c',c2:'#120a06',fresh:2,pr:1,def:{bg:{t:'p2',id:'nixie'},deco:[],els:[tm(120,66,72,'nx','#ff9a3c'),vl('steps',120,236,34,'nx','#ff9a3c','')]}}
+,{key:'ny_flygplats',top:1,name:'Flygplats',desc:'Fällsiffror som på en avgångstavla, med stegen under i maskinskrift.',c1:'#f2c94c',c2:'#1a1b1e',fresh:2,pr:1,def:{bg:{t:'p2',id:'flygplats'},deco:[],els:[tm(120,66,76,'fl','#f4f4f4'),vl('steps',120,232,28,'mo','#ffffff','')]}}
+,{key:'ny_prickskylt',top:1,name:'Prickskylt',desc:'Gula prick-siffror som en busskylt: tid, steg och puls.',c1:'#ffb02e',c2:'#050505',fresh:2,pr:1,def:{bg:{t:'p2',id:'prickskylt'},deco:[],els:[tm(120,58,56,'dm','#ffb02e'),vl('steps',70,226,24,'dm','#ffb02e',''),vl('pulse',192,226,24,'dm','#ff5a3c','')]}}
+,{key:'ny_tavla',top:1,name:'Tavla',desc:'Krita på grön skoltavla: tid och steg.',c1:'#f4f6f2',c2:'#1f3a2c',fresh:2,pr:1,def:{bg:{t:'p2',id:'tavla'},deco:[],els:[tm(120,56,76,'ch','#f4f6f2'),vl('steps',120,218,36,'ch','#f4f6f2','')]}}
+,{key:'ny_domino',top:1,name:'Domino',desc:'Tiden som dominobrickor, med puls och kalorier under.',c1:'#f5f1e6',c2:'#0d1b2a',fresh:2,pr:1,def:{bg:{t:'p2',id:'domino'},deco:[],els:[tm(120,94,74,'do','#f5f1e6'),vl('pulse',65,236,30,'pb','#ff6b6b',''),vl('kcal',175,236,30,'pb','#ffd166','')]}}
+,{key:'ny_smalsport',top:1,name:'Smal sport',desc:'Smal fet tid i två rader med röd kant, och stora siffror för steg och puls.',c1:'#e10600',c2:'#0a0a0a',fresh:2,pr:1,def:{bg:{t:'p2',id:'smalsport'},deco:[],els:[tm(128,30,96,'cb','#ffffff',{lay:'stack',gap:0}),vl('steps',76,232,34,'cb','#ffffff',''),vl('pulse',196,232,34,'cb','#ff3b30','')]}}
 ];
 DIGITAL.forEach((d,i)=>{d.def.els=d.def.els.filter(e=>e.k!=='orbit');d.def.els.forEach(e=>{if(e.k==='hands'&&e.sec!==false)e.sec=1;});   // alla visartavlor får sekundvisare (önskat); den stegar en gång per sekund, mjukare än så kan klockan inte   // inga små snurrande saker: klockan stegar dem, så de rycker
   d.kind='d';d.id=0x86B10100+i;if(d.tested===undefined)d.tested=false;d.live=d.def.els.some(e=>e.k==='orbit'||(e.k==='hands'&&e.sec));d.toon=!!d.toon;d.sport=!!d.sport;d.ren=!!d.ren||/^p_/.test(d.key);d.exp=!!d.exp||d.def.els.some(e=>e.k==='week');   // veckodagen är inte provad på klockan, så den räknas som experiment
