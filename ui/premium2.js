@@ -143,7 +143,7 @@ Object.assign(P2BG,{
     for(let h=1;h<=12;h++){const a=h/12*Math.PI*2;p2txt(c,String(h),120+Math.sin(a)*90,143-Math.cos(a)*104,'pm',11,'#ffffff');}p2icon(c,'flame',22,244,11,'#ff5a3c');p2icon(c,'heart',200,244,11,'#ff3b5c');},
   korsbar2(c){P2BG.korsbar(c);c.fillStyle='#ffffff';[[150,60],[188,92],[170,40]].forEach(([x,y],k)=>{c.save();c.translate(x,y);c.scale(1-k*.15,1-k*.15);c.beginPath();c.moveTo(-10,0);c.quadraticCurveTo(-4,-6,0,0);c.quadraticCurveTo(4,-8,12,-4);c.quadraticCurveTo(4,-2,2,4);c.quadraticCurveTo(-2,2,-10,0);c.fill();c.restore();});
     p2icon(c,'heart',22,186,11,'#ff8fab');},
-  dashboard(c){c.fillStyle='#0b0c0f';c.fillRect(0,0,240,286);p2ring(c,40,62,26,'#2a2d33',5,Math.PI*.8,Math.PI*2.2);p2ring(c,40,62,26,'#ff4d6d',5,Math.PI*.8,Math.PI*1.7);
+  dashboard(c){c.fillStyle='#0b0c0f';c.fillRect(0,0,240,286);p2ring(c,40,62,26,'#ff4d6d',3,0,Math.PI*2);
     p2txt(c,'STEG',94,64,'cb',9,'#8a90a4','left',1);p2txt(c,'BPM',212,64,'cb',9,'#ff4d6d','right',1);p2ring(c,120,40,0,'#000',0);
     c.strokeStyle='#2a2d33';c.lineWidth=1;[[100],[196],[236]].forEach(([y])=>{c.beginPath();c.moveTo(14,y);c.lineTo(226,y);c.stroke();});p2txt(c,'BATTERI',120,206,'cb',8,'#8a90a4','center',2);
     p2txt(c,'KM',100,262,'cb',9,'#8a90a4','left',1);p2txt(c,'KCAL',220,262,'cb',9,'#8a90a4','right',1);},

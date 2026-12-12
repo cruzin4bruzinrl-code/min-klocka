@@ -66,14 +66,12 @@ const DIGITAL=[
   els:[vl('day',176,136,15,'pb','#ff6a5a',''),vl('kcal',46,244,15,'pb','#ff6a5a',''),vl('pulse',218,244,15,'pb','#ff6a5a',''),HN({style:'pill',hs:'pill',ms:'pill',hc:'#ffffff',mc:'#ffffff',sec:1,sc:'#ff3b30',ml:96,hk:.62,w:5})]}}
 ,{key:'korsbar2',name:'Körsbär',desc:'Blommande körsbärsgren och vita fåglar. Puls, datum och veckodag, stor rosa tid.',c1:'#ff8fab',c2:'#050405',fresh:2,pr:1,def:{bg:{t:'p2',id:'korsbar2'},
   els:[vl('pulse',46,186,15,'pm','#ffffff',''),vl('day',28,208,15,'pm','#ffffff',''),{k:'week',x:30,y:230,c:'#ffffff'},tm(176,150,56,'pm','#ff8fab',{lay:'stack',gap:0})]}}
-,{key:'dashboard',name:'Instrument',desc:'Steg i en båge, puls, stor tid, batteriet som staplar, sträcka och kalorier.',c1:'#ff4d6d',c2:'#0b0c0f',fresh:2,pr:1,def:{bg:{t:'p2',id:'dashboard'},
+,{key:'dashboard',name:'Instrument',desc:'Steg i en ring, puls, stor tid, batteriet som staplar, sträcka och kalorier.',c1:'#ff4d6d',c2:'#0b0c0f',fresh:2,pr:1,def:{bg:{t:'p2',id:'dashboard'},
   els:[vl('steps',40,54,12,'pb','#ffffff',''),vl('pulse',166,62,22,'pb','#ffffff',''),tm(120,116,60,'pb','#ffffff'),vl('day',202,170,14,'pb','#8a90a4',''),{k:'batt',style:'bars',x:120,y:214,w:190,h:12},vl('km',60,262,16,'pb','#ffffff',''),vl('kcal',168,262,16,'pb','#ffffff','')]}}
 ,{key:'svep',name:'Svep',secs:1,desc:'Ett band i orange och blått, små urtavlor med puls och kalorier, steg och datum. Guldvisare.',c1:'#ff8a3c',c2:'#0a0a0c',fresh:2,pr:1,def:{bg:{t:'p2',id:'svep'},
   els:[vl('pulse',60,150,15,'pl','#ffffff',''),vl('kcal',120,232,14,'pl','#ffffff',''),vl('steps',208,58,14,'pm','#ffffff',''),vl('day',196,136,15,'pb','#ffffff',''),HN({style:'facet',hs:'facet',ms:'facet',hc:'#f2c46a',mc:'#f2c46a',sec:1,sc:'#ff8a3c',ml:96,hk:.62,w:7})]}}
 ,{key:'lutande',name:'Lutande tal',desc:'Stora lutande siffror runt vänsterkanten, gula visare.',c1:'#ffd23f',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'p2',id:'lutande'},
   els:[HN({style:'pill',hs:'pill',ms:'pill',hc:'#ffd23f',mc:'#ffd23f',sec:0,ml:96,hk:.6,w:7})]}}
-,{key:'ringdig',name:'Färgringar',desc:'Stor tid överst, veckodag och datum, färgade ringar och sträcka, puls och kalorier.',c1:'#ff9f1c',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'p2',id:'ringdig'},
-  els:[tm(126,48,62,'pb','#ffffff'),{k:'week',x:176,y:110,c:'#ffffff'},vl('day',214,110,15,'pb','#ffffff',''),vl('km',176,170,18,'pb','#ffffff',''),vl('pulse',176,206,18,'pb','#ffffff',''),vl('kcal',176,242,18,'pb','#ffffff','')]}}
 ,{key:'konturspar',name:'Konturspår',desc:'Dubbel ram med prickar, liten digital tid och veckodag, och visare ovanpå.',c1:'#e8e8e8',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'p2',id:'konturspar'},
   els:[tm(120,44,30,'pb','#e8e8e8'),{k:'week',x:104,y:226,c:'#e8e8e8'},vl('day',146,226,14,'pb','#e8e8e8',''),HN({style:'pill',hs:'pill',ms:'pill',hc:'#ffffff',mc:'#ffffff',sec:0,ml:90,hk:.62,w:5})]}}
 ,{key:'sportgra',name:'Sport grå',desc:'Ljus panel med steg och stor tid. Puls i en cirkel, kalorier, sträcka och batteri.',c1:'#3ddc84',c2:'#0b0c0f',fresh:2,pr:1,def:{bg:{t:'p2',id:'sportgra'},
@@ -84,13 +82,11 @@ const DIGITAL=[
 // ---- Från dina ChatGPT-bilder: bilden är bakgrunden, och tid och värden är klockans egna ----
 ,{key:'g01',name:'Blomma',desc:'Rosa blomma, tid och datum överst, steg, puls och kalorier.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g01},els:[tm(120,26,54,'pm','#ffffff'),{k:'week',x:54,y:92,c:'#ffffff'},vl('day',100,92,17,'pm','#ffffff',''),vl('steps',72,208,16,'pm','#ffffff',''),vl('pulse',56,238,16,'pm','#ffffff',''),vl('kcal',60,266,16,'pm','#ffffff','')]}}
 ,{key:'g02',name:'Guldring',desc:'Svart och guld, guldvisare och datum.',secs:1,c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g02},els:[{k:'week',x:98,y:92,c:'#e8c87a'},vl('day',144,92,17,'pm','#e8c87a',''),HN({style:'facet',hs:'facet',ms:'facet',hc:'#e8c87a',mc:'#e8c87a',sec:1,sc:'#e8c87a',ml:94,hk:.62,w:7})]}}
-,{key:'g03',name:'Aktivitet',desc:'Stor tid, färgringar och steg, puls och kalorier.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g03},els:[tm(112,20,58,'pm','#ffffff'),{k:'week',x:42,y:94,c:'#ffffff'},vl('day',88,94,17,'pm','#ffffff',''),vl('steps',86,184,16,'pm','#ffffff',''),vl('pulse',64,214,16,'pm','#ffffff',''),vl('kcal',68,242,16,'pm','#ffffff','')]}}
 ,{key:'g04',name:'Bergstopp',desc:'Bergstopp i solnedgång, tid och datum.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g04},els:[tm(120,30,56,'pm','#ffffff'),{k:'week',x:98,y:100,c:'#ffffff'},vl('day',144,100,17,'pm','#ffffff','')]}}
 ,{key:'g05',name:'Glastal',desc:'Stora siffror i blått och lila, datum till höger.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g05},els:[tm(104,22,112,'pb',['#5ac8fa','#8a5cff'],{lay:'stack',gap:0}),{k:'week',x:198,y:192,c:'#ffffff'},vl('day',198,216,17,'pm','#ffffff','')]}}
 ,{key:'g06',name:'Pulslinje',desc:'Röd pulslinje, puls överst och tid nertill.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g06},els:[vl('pulse',70,22,17,'pm','#ffffff',''),tm(110,192,62,'pm','#ffffff'),{k:'week',x:42,y:262,c:'#ffffff'},vl('day',88,262,17,'pm','#ffffff','')]}}
 ,{key:'g07',name:'Våg',desc:'Blå och lila våg, tid, datum och väder.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g07},els:[tm(120,34,56,'pm','#ffffff'),{k:'week',x:98,y:104,c:'#ffffff'},vl('day',144,104,17,'pm','#ffffff',''),{k:'weather',x:42,y:250,s:26},vl('temp',84,254,18,'pm','#ffffff','')]}}
 ,{key:'g08',name:'Lila blomma',desc:'Lila blomma med romerska tal och gräddvita visare.',secs:1,c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g08},els:[HN({style:'pill',hs:'pill',ms:'pill',hc:'#f2e6c8',mc:'#f2e6c8',sec:1,sc:'#e8c87a',ml:94,hk:.62,w:6})]}}
-,{key:'g09',name:'Tre ringar',desc:'Stor tid, tre ringar med steg, puls och kalorier, och staplar.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g09},els:[{k:'week',x:98,y:22,c:'#ffffff'},vl('day',144,22,17,'pm','#ffffff',''),tm(120,48,64,'pb','#ffffff'),vl('steps',40,188,13,'pm','#ffffff',''),vl('pulse',120,188,15,'pm','#ffffff',''),vl('kcal',200,188,15,'pm','#ffffff','')]}}
 ,{key:'g10',name:'Jorden',desc:'Jorden i soluppgång, tid och datum.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g10},els:[tm(150,30,56,'pm','#ffffff'),{k:'week',x:154,y:102,c:'#ffffff'},vl('day',200,102,17,'pm','#ffffff','')]}}
 ,{key:'g11',name:'Ljusringar',desc:'Ringar av ljus i färg, tid och datum.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g11},els:[tm(154,20,56,'pm','#ffffff'),{k:'week',x:150,y:90,c:'#ffffff'},vl('day',196,90,17,'pm','#ffffff','')]}}
 ,{key:'g12',name:'Blad',desc:'Grönt blad, tid, datum och steg, puls och kalorier.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g12},els:[{k:'week',x:40,y:26,c:'#ffffff'},vl('day',40,52,17,'pm','#ffffff',''),tm(166,22,48,'pm','#ffffff'),vl('steps',84,122,17,'pm','#ffffff',''),vl('pulse',66,168,17,'pm','#ffffff',''),vl('kcal',70,212,17,'pm','#ffffff','')]}}
@@ -98,8 +94,6 @@ const DIGITAL=[
 ,{key:'g14',name:'Svart klassisk',desc:'Svart med vita index, väder, steg och puls, orange sekundvisare.',secs:1,c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g14},els:[{k:'weather',x:104,y:46,s:24},vl('temp',140,50,17,'pm','#ffffff',''),vl('steps',72,256,16,'pm','#ffffff',''),vl('pulse',196,256,16,'pm','#ffffff',''),HN({style:'pill',hs:'pill',ms:'pill',hc:'#ffffff',mc:'#ffffff',sec:1,sc:'#ff8a1c',ml:94,hk:.62,w:6})]}}
 ,{key:'g15',name:'Kryss',desc:'Korsande ljus i blått och lila, tid och datum.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g15},els:[tm(150,26,56,'pm','#ffffff'),{k:'week',x:150,y:96,c:'#ffffff'},vl('day',196,96,17,'pm','#ffffff','')]}}
 ,{key:'g16',name:'Skymning',desc:'Väder, stor tid och datum över en skymning.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g16},els:[{k:'weather',x:50,y:22,s:28},vl('temp',98,28,20,'pm','#ffffff',''),tm(120,82,62,'pm','#ffffff'),{k:'week',x:98,y:152,c:'#ffffff'},vl('day',144,152,17,'pm','#ffffff','')]}}
-,{key:'g17',name:'Stora tal',desc:'Stora silverfärgade siffror och lysande staplar.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g17},els:[tm(100,24,110,'pb',['#f2ecff','#a8a2c8'],{lay:'stack',gap:0}),{k:'week',x:78,y:262,c:'#ffffff'},vl('day',124,262,17,'pm','#ffffff','')]}}
-,{key:'g18',name:'Ringar',desc:'Tid, datum, ringar och steg, puls och kalorier.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g18},els:[tm(120,20,54,'pm','#ffffff'),{k:'week',x:98,y:88,c:'#ffffff'},vl('day',144,88,17,'pm','#ffffff',''),vl('steps',202,136,16,'pm','#ffffff',''),vl('pulse',196,178,16,'pm','#ffffff',''),vl('kcal',200,218,16,'pm','#ffffff','')]}}
 ,{key:'g19',name:'Guldvågor',desc:'Gyllene vågor och tid med datum.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g19},els:[tm(152,92,60,'pm','#ffffff'),{k:'week',x:140,y:166,c:'#ffffff'},vl('day',186,166,17,'pm','#ffffff','')]}}
 ,{key:'g20',name:'Pion',desc:'Rosa pion, tid, datum och väder.',c1:'#ffffff',c2:'#000000',fresh:2,pr:1,def:{bg:{t:'photo',src:PH.g20},els:[tm(166,12,48,'pm','#ffffff'),{k:'week',x:154,y:72,c:'#ffffff'},vl('day',200,72,17,'pm','#ffffff',''),{k:'weather',x:162,y:252,s:24},vl('temp',204,256,17,'pm','#ffffff','')]}}
 
@@ -131,6 +125,24 @@ const DIGITAL=[
 
 
 
+,{key:'ny_nixie',top:1,name:'Nixie',desc:'Glödande orange siffror i glasrör, som en gammal nixie-klocka. Stegen under.',c1:'#ff9a3c',c2:'#120a06',fresh:2,pr:1,def:{bg:{t:'solid',c:'#120a06'},
+   deco:[R(14,50,212,120,16,'#1e120b'),TX('STEG',120,196,12,'pb','#8a6a50','c',3)],
+   els:[tm(120,66,72,'nx','#ff9a3c'),vl('steps',120,214,34,'nx','#ff9a3c','')]}}
+,{key:'ny_flygplats',top:1,name:'Flygplats',desc:'Fällsiffror som på en avgångstavla, med stegen under i maskinskrift.',c1:'#f2c94c',c2:'#1a1b1e',fresh:2,pr:1,def:{bg:{t:'solid',c:'#1a1b1e'},
+   deco:[TX('AVGÅNG',22,22,12,'mo','#f2c94c','l',2),TX('STEG',22,196,12,'mo','#f2c94c','l',2)],
+   els:[tm(120,60,76,'fl','#f4f4f4'),vl('steps',120,218,30,'mo','#f4f4f4','')]}}
+,{key:'ny_prickskylt',top:1,name:'Prickskylt',desc:'Gula prick-siffror som en busskylt: tid, steg och puls.',c1:'#ffb02e',c2:'#050505',fresh:2,pr:1,def:{bg:{t:'solid',c:'#050505'},
+   deco:[TX('STEG',22,186,12,'mo','#7a4a10','l',2),TX('PULS',150,186,12,'mo','#7a4a10','l',2)],
+   els:[tm(120,60,56,'dm','#ffb02e'),vl('steps',70,208,24,'dm','#ffb02e',''),vl('pulse',192,208,24,'dm','#ffb02e','')]}}
+,{key:'ny_tavla',top:1,name:'Tavla',desc:'Krita på grön skoltavla: tid och steg.',c1:'#f4f6f2',c2:'#1f3a2c',fresh:2,pr:1,def:{bg:{t:'solid',c:'#1f3a2c'},
+   deco:[R(8,8,224,270,10,'#244433'),TX('steg',120,190,16,'ch','#d8e6dc','c',1)],
+   els:[tm(120,60,76,'ch','#f4f6f2'),vl('steps',120,214,36,'ch','#f4f6f2','')]}}
+,{key:'ny_domino',top:1,name:'Domino',desc:'Tiden som dominobrickor, med puls och kalorier under.',c1:'#f5f1e6',c2:'#0d1b2a',fresh:2,pr:1,def:{bg:{t:'solid',c:'#0d1b2a'},
+   deco:[TX('PULS',60,208,12,'pb','#7b8ca3','c',3),TX('KCAL',180,208,12,'pb','#7b8ca3','c',3)],
+   els:[tm(120,70,74,'do','#f5f1e6'),vl('pulse',60,226,30,'pb','#ff6b6b',''),vl('kcal',180,226,30,'pb','#ffd166','')]}}
+,{key:'ny_smalsport',top:1,name:'Smal sport',desc:'Smal fet tid i två rader med röd kant, och stora siffror för steg och puls.',c1:'#e10600',c2:'#0a0a0a',fresh:2,pr:1,def:{bg:{t:'solid',c:'#0a0a0a'},
+   deco:[R(0,0,10,286,0,'#e10600'),TX('STEG',28,196,12,'cb','#8a8a8a','l',2),TX('PULS',150,196,12,'cb','#8a8a8a','l',2)],
+   els:[tm(128,30,96,'cb','#ffffff',{lay:'stack',gap:0}),vl('steps',76,214,34,'cb','#ffffff',''),vl('pulse',188,214,34,'cb','#e10600','')]}}
 ];
 DIGITAL.forEach((d,i)=>{d.def.els=d.def.els.filter(e=>e.k!=='orbit');d.def.els.forEach(e=>{if(e.k==='hands'&&e.sec!==false)e.sec=1;});   // alla visartavlor får sekundvisare (önskat); den stegar en gång per sekund, mjukare än så kan klockan inte   // inga små snurrande saker: klockan stegar dem, så de rycker
   d.kind='d';d.id=0x86B10100+i;if(d.tested===undefined)d.tested=false;d.live=d.def.els.some(e=>e.k==='orbit'||(e.k==='hands'&&e.sec));d.toon=!!d.toon;d.sport=!!d.sport;d.ren=!!d.ren||/^p_/.test(d.key);d.exp=!!d.exp||d.def.els.some(e=>e.k==='week');   // veckodagen är inte provad på klockan, så den räknas som experiment
