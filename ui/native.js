@@ -125,3 +125,13 @@
   const go=()=>{['stAI','stProg'].forEach(id=>{const el=document.getElementById(id);if(el)mo.observe(el,{childList:true,characterData:true,subtree:true});});};
   if(document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go);
 })();
+
+// Gemini: samma rubrik som Android-delen (hälsning och stor skimrande titel) överst på Verktyg och Mer
+(function(){
+  const greet=()=>{const h=new Date().getHours();return h>=5&&h<=9?'God morgon':h>=10&&h<=17?'Hej':h>=18&&h<=22?'God kväll':'God natt';};
+  function put(){[['view-tools','Verktyg'],['view-log','Mer']].forEach(([id,t])=>{const v=document.getElementById(id);if(!v)return;let h=v.querySelector(':scope>.ghead');
+    if(!h){h=document.createElement('div');h.className='ghead';h.innerHTML='<small></small><h1 class="gshim"></h1>';v.insertBefore(h,v.firstChild);}
+    h.querySelector('small').textContent=greet();h.querySelector('h1').textContent=t;});}
+  if(document.readyState!=='loading')put();else document.addEventListener('DOMContentLoaded',put);
+  [400,1200,3000].forEach(ms=>setTimeout(put,ms));setInterval(put,60000);
+})();

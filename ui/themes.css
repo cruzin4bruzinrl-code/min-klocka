@@ -101,3 +101,18 @@
 :root[data-theme="gemini"] .gglow::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--gang),#4285f4,#9b72cb,#d96570,transparent 50%,#4285f4);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:gSpin 4s linear infinite;pointer-events:none}
 @keyframes gSpin{to{--gang:360deg}}
 @media (prefers-reduced-motion:reduce){:root[data-theme="gemini"] *{animation:none!important}}
+/* Gemini: webbsidorna ska se ut precis som Android-delen */
+:root[data-theme="gemini"] .tcard{background:#1e1f20;border-radius:28px;padding:16px 18px;gap:14px}
+:root[data-theme="gemini"] .tcard:active{border-radius:16px}
+:root[data-theme="gemini"] .tcard .ti{border-radius:50%;width:48px;height:48px;background:linear-gradient(90deg,rgba(66,133,244,.55),rgba(155,114,203,.55),rgba(217,101,112,.45));color:#fff}
+:root[data-theme="gemini"] .tcard .tt b{font-size:16px;font-weight:500;color:#e3e3e3}
+:root[data-theme="gemini"] .tcard .tt small{color:#c4c7c5;font-size:13px}
+:root[data-theme="gemini"] .tcard .chev{color:#a8c7fa}
+:root[data-theme="gemini"] .tg{background:#004a77;color:#c2e7ff;border-radius:999px;font-style:normal}
+:root[data-theme="gemini"] .tcat h3{font-size:22px;font-weight:500;letter-spacing:-.2px;color:#e3e3e3}
+:root[data-theme="gemini"] .tcat>p{color:#c4c7c5;font-size:13px}
+.ghead{padding:6px 4px 4px}.ghead small{display:block;color:#c4c7c5;font-size:15px}.ghead h1{margin:0;font-size:36px;font-weight:500;line-height:1.25}
+:root:not([data-theme="gemini"]) .ghead{display:none}
+:root[data-theme="gemini"] .qbtn{background:#282a2c;border-radius:26px;height:52px;padding:0 16px;font-size:15px;color:#e3e3e3;transition:border-radius .35s cubic-bezier(.34,1.56,.64,1),transform .35s cubic-bezier(.34,1.56,.64,1)}
+:root[data-theme="gemini"] .qbtn:active{border-radius:14px;transform:scale(.96)}
+:root[data-theme="gemini"] .qbtn .qi{color:#a8c7fa}
