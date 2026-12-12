@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="sv">
 <head>
-<script>try{var T=JSON.parse(localStorage.getItem("minklocka.tema.v1")||"null");if(!localStorage.getItem("minklocka.ng.v1")){localStorage.setItem("minklocka.ng.v1","1");T="nextgen";localStorage.setItem("minklocka.tema.v1",JSON.stringify(T));}document.documentElement.dataset.theme=T||"nextgen";}catch(e){document.documentElement.dataset.theme="nextgen";}</script>
+<script>try{var T=JSON.parse(localStorage.getItem("minklocka.tema.v1")||"null");if(!localStorage.getItem("minklocka.gem.v1")){localStorage.setItem("minklocka.ng.v1","1");localStorage.setItem("minklocka.gem.v1","1");T="gemini";localStorage.setItem("minklocka.tema.v1",JSON.stringify(T));}document.documentElement.dataset.theme=T||"gemini";}catch(e){document.documentElement.dataset.theme="gemini";}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
@@ -797,6 +797,24 @@ html.native body,html.native button,html.native input,html.native select,html.na
 .thbg .glow{left:50%;top:-10%;width:120%;height:60%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(201,169,106,.22),transparent);animation:thBreath 7s ease-in-out infinite}
 @keyframes thBreath{0%,100%{opacity:.6}50%{opacity:1}}
 .thbg .rdot{width:8px;height:8px;border-radius:50%;background:#e8202a;right:22px;top:18px;animation:thTw 1.6s ease-in-out infinite}
+/* Gemini: Gemini-färger, Material 3-former och One UI 9-rubriker */
+:root[data-theme="gemini"]{--ink:#131314;--text:#e3e3e3;--dim:#c4c7c5;--glass:#1e1f20;--edge:transparent;--ov:#e3e3e3;--a1:#a8c7fa;--a2:#d96570;--onpri:#062e6f;--pricont:#004a77;--onpricont:#c2e7ff;--navbg:#1e1f20;--ok:#6dd58c;--bad:#f2b8b5;--r:28px;--gg:linear-gradient(100deg,#4285f4,#9b72cb 55%,#d96570);color-scheme:dark}
+:root[data-theme="gemini"] body{background:radial-gradient(120% 60% at 0% 0%,rgba(66,133,244,.16),transparent 60%),radial-gradient(100% 60% at 100% 100%,rgba(217,101,112,.12),transparent 60%),#131314;background-attachment:fixed}
+:root[data-theme="gemini"] .aurora{display:none}
+:root[data-theme="gemini"] .glass{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-color:transparent;background:#1e1f20}
+:root[data-theme="gemini"] .cta{background:var(--gg);color:#fff;border-radius:999px;box-shadow:0 10px 28px -14px #9b72cb;font-weight:600}
+:root[data-theme="gemini"] .cta:disabled{background:#282a2c;color:#8e918f;box-shadow:none}
+:root[data-theme="gemini"] h1{font-size:34px;font-weight:500;letter-spacing:-.5px}
+:root[data-theme="gemini"] h2{font-weight:500}
+:root[data-theme="gemini"] button:not(.cta){border-radius:999px}
+:root[data-theme="gemini"] input,:root[data-theme="gemini"] select,:root[data-theme="gemini"] textarea{background:#282a2c;border-color:transparent;border-radius:16px;color:#e3e3e3}
+:root[data-theme="gemini"] #tabs{border-radius:999px;margin:0 12px 12px;background:#1e1f20}
+/* Laddprickar som flyter (läggs till av gdots i native.js när en text slutar med …) */
+.gdots{display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle;height:14px;align-items:center}
+.gdots i{width:7px;height:7px;border-radius:50%;background:#4285f4;animation:gfl 2s ease-in-out infinite}
+.gdots i:nth-child(2){background:#9b72cb;animation-delay:-.66s}.gdots i:nth-child(3){background:#d96570;animation-delay:-1.33s}
+@keyframes gfl{0%,100%{transform:translate(-2px,2px)}33%{transform:translate(2px,-4px)}66%{transform:translate(3px,2px)}}
+@media (prefers-reduced-motion:reduce){.gdots i{animation:none}}
 </style>
 </head>
 <body>
@@ -3874,7 +3892,7 @@ $('edSend').addEventListener('click',async()=>{if(!ed||busy)return;const rec=edS
   cat='m';closeEditor();renderGrid();pickDial('m:'+rec.id,true);$('btnSend').click();});
 
 // ================= favoriter, provresultat, delning, verktyg och annat runt omkring =================
-const APPV=92;
+const APPV=93;
 const FAVLS='minklocka.fav.v1', RESLS='minklocka.resultat.v1', PLLS='minklocka.plats.v1', CNTLS='minklocka.nedrakning.v1', SELLS='minklocka.vald.v1';
 function lsGet(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==null?def:v;}catch(e){return def;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
@@ -5015,7 +5033,7 @@ function helpCard(){
   th.querySelector('.themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;setTheme(b.dataset.th);};
   markTheme();
 }
-const THEMES=[['nextgen','Next Gen','#05060c','#2a1f6b','#2ee6ff'],['instrument','Instrument','#e9e6df','#111111','#ff5a1f'],['prick','Prickmatris','#000000','#1a1a1a','#e8202a'],['tidning','Tidning','#f3efe6','#e8e0cf','#8a1c1c'],['brutal','Brutal','#fff36b','#ff4fd2','#4dd2ff'],['atelje','Ateljé','#0b0806','#3a2c1c','#c9a96a'],['panel','Kontrollpanel','#020b10','#0f3b45','#2ef2ff'],['lera','Lera','#ebe4fb','#f6f1ff','#6b4fe0'],['bento','Bento','#0b0d12','#1f8a5b','#ff8a3c'],['m3ljus','Material ljus','#fdf8fd','#e9ddff','#65558f'],['m3mork','Material mörk','#0f1511','#005229','#86d79e'],['m3expr','Material Expressive','#fff8f6','#ffdbd1','#a63b1f'],['m3pixel','Material Pixel','#131314','#0842a0','#a8c7fa'],['flytglas','Flytande glas','#0b1030','#ff4fa3','#7aa2ff'],['cockpit','Cockpit','#03090d','#0f3b45','#2ef2ff'],['relief','Mjuk relief','#e4e8ee','#d6dce6','#5b8def'],['norrsken','Norrsken','#050814','#1de9b6','#7c4dff'],['ljus','Ljus','#fdf7ff','#eaddff','#6750a4'],['mint','Mint','#f3fbf6','#c3eed6','#1b7f55'],['persika','Persika','#fff8f4','#ffdbcc','#b5532f'],['hav','Hav','#f4f9fd','#cfe5ff','#0b6aa2'],['mork','Mörk','#0f1513','#1f4d36','#7fd8a6'],['urtavla','Urtavlans färger','#07080c','#ff5aa0','#3ba0ff']];
+const THEMES=[['gemini','Gemini','#131314','#4285f4','#d96570'],['nextgen','Next Gen','#05060c','#2a1f6b','#2ee6ff'],['instrument','Instrument','#e9e6df','#111111','#ff5a1f'],['prick','Prickmatris','#000000','#1a1a1a','#e8202a'],['tidning','Tidning','#f3efe6','#e8e0cf','#8a1c1c'],['brutal','Brutal','#fff36b','#ff4fd2','#4dd2ff'],['atelje','Ateljé','#0b0806','#3a2c1c','#c9a96a'],['panel','Kontrollpanel','#020b10','#0f3b45','#2ef2ff'],['lera','Lera','#ebe4fb','#f6f1ff','#6b4fe0'],['bento','Bento','#0b0d12','#1f8a5b','#ff8a3c'],['m3ljus','Material ljus','#fdf8fd','#e9ddff','#65558f'],['m3mork','Material mörk','#0f1511','#005229','#86d79e'],['m3expr','Material Expressive','#fff8f6','#ffdbd1','#a63b1f'],['m3pixel','Material Pixel','#131314','#0842a0','#a8c7fa'],['flytglas','Flytande glas','#0b1030','#ff4fa3','#7aa2ff'],['cockpit','Cockpit','#03090d','#0f3b45','#2ef2ff'],['relief','Mjuk relief','#e4e8ee','#d6dce6','#5b8def'],['norrsken','Norrsken','#050814','#1de9b6','#7c4dff'],['ljus','Ljus','#fdf7ff','#eaddff','#6750a4'],['mint','Mint','#f3fbf6','#c3eed6','#1b7f55'],['persika','Persika','#fff8f4','#ffdbcc','#b5532f'],['hav','Hav','#f4f9fd','#cfe5ff','#0b6aa2'],['mork','Mörk','#0f1513','#1f4d36','#7fd8a6'],['urtavla','Urtavlans färger','#07080c','#ff5aa0','#3ba0ff']];
 function markTheme(){const t=document.documentElement.dataset.theme;document.querySelectorAll('.themes button').forEach(b=>b.classList.toggle('on',b.dataset.th===t));
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#07080c';}
 function setTheme(t){const r=document.documentElement;r.dataset.theme=t;lsSet('minklocka.tema.v1',t);if(typeof hlRender==="function")setTimeout(()=>hlRender(false),60);
@@ -5242,6 +5260,17 @@ window.ngHideGuide=hideGuide;
   if(typeof hlRender==='function'){const hr=hlRender;hlRender=function(){const r=hr.apply(this,arguments);health();return r;};}
   setInterval(()=>{health();dial();},5000);
   setTimeout(()=>{health();dial();},1500);
+})();
+
+// Laddprickar: när en kort statustext slutar med … visas tre prickar som flyter efter den
+(function(){
+  const want=el=>{if(!el||el.nodeType!==1||el.closest('.gdots'))return false;const t=(el.textContent||'').trim();return t.length>1&&t.length<90&&/…$/.test(t);};
+  const fix=el=>{if(!el||el.nodeType!==1||el.tagName==='SCRIPT'||el.tagName==='STYLE'||el.tagName==='BUTTON')return;const d=el.querySelector(':scope>.gdots');
+    if(want(el)&&![...el.children].some(c=>!c.classList.contains('gdots'))){if(!d){const s=document.createElement('span');s.className='gdots';s.setAttribute('aria-hidden','true');s.innerHTML='<i></i><i></i><i></i>';el.appendChild(s);}}
+    else if(d)d.remove();};
+  const mo=new MutationObserver(ms=>{for(const m of ms){let el=m.type==='characterData'?m.target.parentElement:m.target;if(el&&el.classList&&el.classList.contains('gdots'))continue;fix(el);}});
+  const go=()=>{mo.observe(document.body,{subtree:true,childList:true,characterData:true});document.querySelectorAll('.prog,[id^="st"]').forEach(fix);};
+  if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
 })();
 
 initGallery().then(()=>afterInit());

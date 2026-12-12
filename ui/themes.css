@@ -65,3 +65,21 @@
 .thbg .glow{left:50%;top:-10%;width:120%;height:60%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(201,169,106,.22),transparent);animation:thBreath 7s ease-in-out infinite}
 @keyframes thBreath{0%,100%{opacity:.6}50%{opacity:1}}
 .thbg .rdot{width:8px;height:8px;border-radius:50%;background:#e8202a;right:22px;top:18px;animation:thTw 1.6s ease-in-out infinite}
+/* Gemini: Gemini-färger, Material 3-former och One UI 9-rubriker */
+:root[data-theme="gemini"]{--ink:#131314;--text:#e3e3e3;--dim:#c4c7c5;--glass:#1e1f20;--edge:transparent;--ov:#e3e3e3;--a1:#a8c7fa;--a2:#d96570;--onpri:#062e6f;--pricont:#004a77;--onpricont:#c2e7ff;--navbg:#1e1f20;--ok:#6dd58c;--bad:#f2b8b5;--r:28px;--gg:linear-gradient(100deg,#4285f4,#9b72cb 55%,#d96570);color-scheme:dark}
+:root[data-theme="gemini"] body{background:radial-gradient(120% 60% at 0% 0%,rgba(66,133,244,.16),transparent 60%),radial-gradient(100% 60% at 100% 100%,rgba(217,101,112,.12),transparent 60%),#131314;background-attachment:fixed}
+:root[data-theme="gemini"] .aurora{display:none}
+:root[data-theme="gemini"] .glass{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-color:transparent;background:#1e1f20}
+:root[data-theme="gemini"] .cta{background:var(--gg);color:#fff;border-radius:999px;box-shadow:0 10px 28px -14px #9b72cb;font-weight:600}
+:root[data-theme="gemini"] .cta:disabled{background:#282a2c;color:#8e918f;box-shadow:none}
+:root[data-theme="gemini"] h1{font-size:34px;font-weight:500;letter-spacing:-.5px}
+:root[data-theme="gemini"] h2{font-weight:500}
+:root[data-theme="gemini"] button:not(.cta){border-radius:999px}
+:root[data-theme="gemini"] input,:root[data-theme="gemini"] select,:root[data-theme="gemini"] textarea{background:#282a2c;border-color:transparent;border-radius:16px;color:#e3e3e3}
+:root[data-theme="gemini"] #tabs{border-radius:999px;margin:0 12px 12px;background:#1e1f20}
+/* Laddprickar som flyter (läggs till av gdots i native.js när en text slutar med …) */
+.gdots{display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle;height:14px;align-items:center}
+.gdots i{width:7px;height:7px;border-radius:50%;background:#4285f4;animation:gfl 2s ease-in-out infinite}
+.gdots i:nth-child(2){background:#9b72cb;animation-delay:-.66s}.gdots i:nth-child(3){background:#d96570;animation-delay:-1.33s}
+@keyframes gfl{0%,100%{transform:translate(-2px,2px)}33%{transform:translate(2px,-4px)}66%{transform:translate(3px,2px)}}
+@media (prefers-reduced-motion:reduce){.gdots i{animation:none}}

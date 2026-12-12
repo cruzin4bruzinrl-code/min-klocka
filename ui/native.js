@@ -72,3 +72,14 @@
   setInterval(()=>{health();dial();},5000);
   setTimeout(()=>{health();dial();},1500);
 })();
+
+// Laddprickar: när en kort statustext slutar med … visas tre prickar som flyter efter den
+(function(){
+  const want=el=>{if(!el||el.nodeType!==1||el.closest('.gdots'))return false;const t=(el.textContent||'').trim();return t.length>1&&t.length<90&&/…$/.test(t);};
+  const fix=el=>{if(!el||el.nodeType!==1||el.tagName==='SCRIPT'||el.tagName==='STYLE'||el.tagName==='BUTTON')return;const d=el.querySelector(':scope>.gdots');
+    if(want(el)&&![...el.children].some(c=>!c.classList.contains('gdots'))){if(!d){const s=document.createElement('span');s.className='gdots';s.setAttribute('aria-hidden','true');s.innerHTML='<i></i><i></i><i></i>';el.appendChild(s);}}
+    else if(d)d.remove();};
+  const mo=new MutationObserver(ms=>{for(const m of ms){let el=m.type==='characterData'?m.target.parentElement:m.target;if(el&&el.classList&&el.classList.contains('gdots'))continue;fix(el);}});
+  const go=()=>{mo.observe(document.body,{subtree:true,childList:true,characterData:true});document.querySelectorAll('.prog,[id^="st"]').forEach(fix);};
+  if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
+})();
