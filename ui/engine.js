@@ -14,8 +14,7 @@ const VALS={
   temp:{t:TY.TEMP,sample:'16',lab:'',max:2,unit:true,name:'Temperatur'}
 };
 const FONTS={pb:{n:'Fet',css:s=>'700 '+s+'px PoppinsApp'},pm:{n:'Normal',css:s=>'500 '+s+'px PoppinsApp'},pl:{n:'Tunn',css:s=>'300 '+s+'px PoppinsLight'},
-  se:{n:'Serif',css:s=>'700 '+s+'px LoraBold'},dm:{n:'Prickar',css:null},nx:{n:'Nixie',css:null,pic:.64},fl:{n:'Klaff',css:null,pic:.7},do:{n:'Domino',css:null,pic:.62},ch:{n:'Krita',css:null,pic:.64},cb:{n:'Smal',css:s=>'700 '+s+'px CondBold'},mo:{n:'Mono',css:s=>'700 '+Math.round(s*.9)+'px MonoBold'},sg:{n:'Segment',css:null}};
-
+  se:{n:'Serif',css:s=>'700 '+s+'px LoraBold'},dm:{n:'Prickar',css:null},nx:{n:'Nixie',css:null,pic:.64},fl:{n:'Klaff',css:null,pic:.7},do:{n:'Domino',css:null,pic:.62},ch:{n:'Krita',css:null,pic:.64},cb:{n:'Smal',css:s=>'700 '+s+'px CondBold'},mo:{n:'Mono',css:s=>'700 '+Math.round(s*.9)+'px MonoBold'},sg:{n:'Segment',css:null},bn:{n:'Hög smal',css:s=>'400 '+Math.round(s*1.15)+'px BebasApp'},or:{n:'Rymd',css:s=>'400 '+s+'px OrbitronApp'},pa:{n:'Skrivstil',css:s=>'400 '+s+'px PacificoApp'},px:{n:'Pixel',css:s=>'400 '+Math.round(s*.7)+'px PixelApp'},mt:{n:'Neonrör',css:s=>'400 '+s+'px MonotonApp'},ab:{n:'Mode',css:s=>'400 '+s+'px AbrilApp'},bu:{n:'Skylt',css:s=>'400 '+Math.round(s*.85)+'px BungeeApp'},mj:{n:'Geometrisk',css:s=>'400 '+s+'px MajorMonoApp'},aw:{n:'Racing',css:s=>'400 '+s+'px AudiowideApp'},ri:{n:'Rund',css:s=>'400 '+s+'px RighteousApp'}};
 // ---------- rena hjälpfunktioner (går att prova utan webbläsare) ----------
 function put16(a,o,v){a[o]=v&255;a[o+1]=(v>>8)&255;}
 function put32(a,o,v){a[o]=v&255;a[o+1]=(v>>>8)&255;a[o+2]=(v>>>16)&255;a[o+3]=(v>>>24)&255;}
