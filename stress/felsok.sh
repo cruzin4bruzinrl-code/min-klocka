@@ -15,6 +15,6 @@ for t in 0 1 2 3 4; do
   start --es stil GEMINI --ei tab $t --ez demo true; sleep 7; shot GEMINI_$t; dump GEMINI_$t
   echo "GEMINI $t lever: $(adb shell pidof $P)" >> $OUT/steg.txt
 done
-start --es stil GEMINI --ei tab 2; sleep 2; shot GEMINI_moln1; sleep 2; shot GEMINI_moln2; sleep 5; shot GEMINI_moln3
-start --es stil GEMINI --ei tab 1 --ez demo true; sleep 1; adb shell input tap 540 330; sleep 1; shot GEMINI_puls; sleep 2; adb shell input tap 900 330; sleep 2; shot GEMINI_vecka
+start --es stil GEMINI --ei tab 2; sleep 3; start --es jsb64 ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3N0UHJvZycpLnRleHRDb250ZW50PSdGw7ZyYmVyZWRlciBrbG9ja2Fu4oCmJw==; sleep 3; shot GEMINI_moln1; start --es jsb64 ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3N0UHJvZycpLnRleHRDb250ZW50PSdTa2lja2FyIEF0ZWxpZXIgTm9pciAgNTUgJSc=; sleep 4; shot GEMINI_moln2; start --es jsb64 ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3N0UHJvZycpLnRleHRDb250ZW50PSdTa2lja2FyIEF0ZWxpZXIgTm9pciAgMTAwICUn; sleep 5; shot GEMINI_moln3
+start --es stil GEMINI --ei tab 1 --ez demo true; sleep 1; adb shell input tap 540 440; sleep 1; shot GEMINI_puls; sleep 2; adb shell input tap 960 440; sleep 2; shot GEMINI_vecka
 kill $LC 2>/dev/null; grep -A14 "FATAL EXCEPTION" $OUT/logcat.txt > $OUT/krascher.txt; true

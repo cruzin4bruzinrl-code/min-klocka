@@ -188,7 +188,7 @@ fun TripoCloud(progress: Float?, m: Modifier) {
     val t = gemTime()
     val shown = remember { Animatable(0f) }
     LaunchedEffect(progress) { if (progress != null) shown.animateTo(progress.coerceIn(0f, 1f), tween(500, easing = FastOutSlowInEasing)) }
-    val p = progress?.let { shown.value } ?: ((t / 9f).coerceAtMost(.92f) + sin(t * 1.3f) * .04f)
+    val p = progress?.let { shown.value } ?: ((t / 7f).coerceAtMost(.92f) + sin(t * 1.3f) * .04f)
     val pts = CLOUD
     Canvas(m.semantics { contentDescription = "Klockan byggs upp av prickar" }) {
         val cx = size.width / 2; val cy = size.height / 2; val sc = minOf(size.width, size.height) * .42f
