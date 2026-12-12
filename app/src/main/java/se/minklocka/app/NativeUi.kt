@@ -180,7 +180,13 @@ private fun App(wv: WebView, js: (String) -> Unit) {
             }
         }
     }
-    val onTab: (Int) -> Unit = { i -> if (tab != i) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); tab = i } }
+    var slot by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
+    val fx = remember { DotFx() }
+    val hostView = androidx.compose.ui.platform.LocalView.current
+    val fxScope = rememberCoroutineScope()
+    val onTab: (Int) -> Unit = { i -> if (tab != i) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        // Gemini: skärmen splittras i prickar som går ihop till nästa flik
+        if (stil == Stil.GEMINI && act != null && !WatchState.webOverlay && slot.width > 0f) fx.run(act, hostView, slot, fxScope) { tab = i } else tab = i } }
     val acts = Acts(
         dials = { onTab(2) }, health = { onTab(1) },
         find = { js("var b=document.getElementById('btnFind');b&&b.click()") },
@@ -190,7 +196,6 @@ private fun App(wv: WebView, js: (String) -> Unit) {
     )
     // Ytan mellan stilens meny och kanter. Webbvyn och de inbyggda skärmarna läggs exakt där,
     // men utanför stilen, så att webbvyn aldrig flyttas eller byggs om när stilen byts.
-    var slot by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
     val body: @Composable () -> Unit = {
         Box(Modifier.fillMaxSize().onGloballyPositioned { slot = it.boundsInRoot() })
     }
@@ -225,6 +230,7 @@ private fun App(wv: WebView, js: (String) -> Unit) {
                     }
                 }
             }
+            DotOverlay(fx, slotMod)
             StilPicker(WatchState.picking, stil, onPick = { stil = it; WatchState.picking = false }, onClose = { WatchState.picking = false })
             TourOverlay(stil, onTab)
             HealthGuide(stil, js)

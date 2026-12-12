@@ -497,3 +497,94 @@ private fun GNew(sym: String, label: String, click: () -> Unit) {
         T(label, G_DIM, 12.sp, m = Modifier.padding(top = 4.dp))
     }
 }
+
+// ---------------------------------------------------------------------
+// Flikbyte: skärmen splittras i prickar som sedan går ihop till nästa skärm
+// ---------------------------------------------------------------------
+
+class DotFx {
+    var t by mutableFloatStateOf(-1f)
+    var busy = false
+    var img: ImageBitmap? = null
+    var cell = 22f; var nx = 0; var ny = 0
+    var hx = FloatArray(0); var hy = FloatArray(0); var col = IntArray(0)
+    var ox = FloatArray(0); var oy = FloatArray(0); var ph = FloatArray(0); var tg = IntArray(0); var dl = FloatArray(0)
+
+    private fun build(b: android.graphics.Bitmap, w: Int, h: Int, dens: Float) {
+        cell = (8f * dens).coerceAtLeast(14f)
+        nx = maxOf(1, (w / cell).toInt()); ny = maxOf(1, (h / cell).toInt()); val n = nx * ny
+        hx = FloatArray(n); hy = FloatArray(n); col = IntArray(n); ox = FloatArray(n); oy = FloatArray(n); ph = FloatArray(n); dl = FloatArray(n)
+        val r = java.util.Random()
+        val cx = w / 2f; val cy = h / 2f
+        for (j in 0 until ny) for (i in 0 until nx) { val k = j * nx + i
+            val x = (i + .5f) * cell; val y = (j + .5f) * cell; hx[k] = x; hy[k] = y
+            col[k] = b.getPixel(x.toInt().coerceIn(0, w - 1), y.toInt().coerceIn(0, h - 1))
+            var dx = x - cx; var dy = y - cy; val l = sqrt(dx * dx + dy * dy).coerceAtLeast(1f); dx /= l; dy /= l
+            val a = (r.nextFloat() - .5f) * 1.6f; val ca = cos(a); val sa = sin(a)
+            val dist = (60f + r.nextFloat() * 260f) * dens / 2.6f * (.6f + l / maxOf(cx, cy))
+            ox[k] = (dx * ca - dy * sa) * dist; oy[k] = (dx * sa + dy * ca) * dist
+            ph[k] = r.nextFloat() * 6.28f
+            // nya skärmen: prickarna växer fram uppifrån och ner, med lite slump
+            dl[k] = (.32f * (j / ny.toFloat()) + .18f * r.nextFloat())
+        }
+        tg = IntArray(n) { it }; for (i in n - 1 downTo 1) { val j = r.nextInt(i + 1); val tmp = tg[i]; tg[i] = tg[j]; tg[j] = tmp }
+        img = b.asImageBitmap()
+    }
+
+    fun run(act: android.app.Activity, view: android.view.View, slot: androidx.compose.ui.geometry.Rect, scope: kotlinx.coroutines.CoroutineScope, go: () -> Unit) {
+        if (busy) { go(); return }
+        val loc = IntArray(2); view.getLocationInWindow(loc)
+        val src = android.graphics.Rect(loc[0] + slot.left.toInt(), loc[1] + slot.top.toInt(), loc[0] + slot.right.toInt(), loc[1] + slot.bottom.toInt())
+        val w = src.width(); val h = src.height()
+        if (w <= 0 || h <= 0) { go(); return }
+        busy = true
+        val b = try { android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888) } catch (e: Throwable) { busy = false; go(); return }
+        try {
+            android.view.PixelCopy.request(act.window, src, b, { res ->
+                if (res == android.view.PixelCopy.SUCCESS) {
+                    try { build(b, w, h, view.resources.displayMetrics.density) } catch (e: Throwable) { busy = false; go(); return@request }
+                    t = 0f; go()
+                    scope.launch {
+                        val s0 = withFrameNanos { it }
+                        while (true) { val now = withFrameNanos { it }; val x = (now - s0) / 1.05e9f; if (x >= 1f) break; t = x }
+                        t = -1f; img = null; busy = false
+                    }
+                } else { busy = false; go() }
+            }, android.os.Handler(android.os.Looper.getMainLooper()))
+        } catch (e: Throwable) { busy = false; go() }
+    }
+}
+
+private fun sm(x: Float): Float { val c = x.coerceIn(0f, 1f); return c * c * (3 - 2 * c) }
+
+@Composable
+fun DotOverlay(fx: DotFx, m: Modifier) {
+    val T = fx.t; if (T < 0f) return
+    Canvas(m.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+        val n = fx.hx.size; val cell = fx.cell
+        val s = sm(T / .42f)                 // hur långt prickarna splittrats
+        val p = ((T - .30f) / .70f).coerceIn(0f, 1f)   // hur långt nya skärmen byggts
+        drawRect(G_BG)
+        drawCircle(Brush.radialGradient(listOf(G1.copy(alpha = .22f), Color.Transparent), Offset.Zero, size.width * .9f), size.width * .9f, Offset.Zero)
+        drawCircle(Brush.radialGradient(listOf(G3.copy(alpha = .16f), Color.Transparent), Offset(size.width, size.height), size.width), size.width, Offset(size.width, size.height))
+        fx.img?.let { if (T < .16f) drawImage(it, alpha = 1f - T / .16f) }
+        // hål där nya skärmen syns igenom, prick för prick
+        if (p > 0f) for (k in 0 until n) { val e = sm((p - fx.dl[k]) / .45f); if (e > 0f) drawCircle(Color.Black, e * cell * .78f, Offset(fx.hx[k], fx.hy[k]), blendMode = BlendMode.Clear) }
+        // prickarna från förra skärmen
+        val appear = (T / .08f).coerceIn(0f, 1f)
+        for (k in 0 until n) {
+            val tk = fx.tg[k]; val d = fx.dl[tk]
+            val g = sm((p - d + .22f) / .42f)
+            val fade = 1f - sm((g - .75f) / .25f); if (fade <= 0f) continue
+            val sw = sin(T * 7f + fx.ph[k]) * cell * .5f * s * (1f - g)
+            val sx = fx.hx[k] + fx.ox[k] * s + sw; val sy = fx.hy[k] + fx.oy[k] * s + cos(T * 6f + fx.ph[k]) * cell * .5f * s * (1f - g)
+            val x = sx + (fx.hx[tk] - sx) * g; val y = sy + (fx.hy[tk] - sy) * g
+            val base = Color(fx.col[k])
+            val kk = (y / size.height).coerceIn(0f, 1f)
+            val gem = if (kk < .5f) lerp(G1, G2, kk * 2) else lerp(G2, G3, (kk - .5f) * 2)
+            val c = lerp(base, gem, .45f * s * (1f - g) + .25f * g)
+            val rad = cell * (.48f - .2f * s + .1f * g)
+            drawCircle(c, rad, Offset(x, y), alpha = appear * fade)
+        }
+    }
+}
