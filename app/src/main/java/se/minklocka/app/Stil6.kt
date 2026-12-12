@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -42,7 +43,7 @@ import kotlin.math.sin
  * men alla säger samma enkla saker: hur det går, med ett ord ett barn förstår.
  */
 
-val SEX = listOf(Stil.MATERIAL, Stil.COCKPIT, Stil.NORRSKEN, Stil.LCD, Stil.KLADD, Stil.RADAR)
+val SEX = listOf(Stil.GEMINI, Stil.MATERIAL, Stil.COCKPIT, Stil.NORRSKEN, Stil.LCD, Stil.KLADD, Stil.RADAR)
 
 private val D = WatchState
 private fun sf() = if (D.steps >= 0) (D.steps / D.stepGoal.toFloat()).coerceIn(0f, 1f) else 0f
@@ -104,6 +105,7 @@ private val NAV6 = listOf("Klocka", "Hälsa", "Urtavlor", "Verktyg", "Mer")
 @Composable
 fun Nav6(s: Stil, tab: Int, onTab: (Int) -> Unit) {
     when (s) {
+        Stil.GEMINI -> GmNav(tab, onTab)
         Stil.MATERIAL -> NavigationBar {
             NAV6.forEachIndexed { i, l -> NavigationBarItem(selected = tab == i, onClick = { onTab(i) }, icon = { DockIconPub(i, LocalContentColor.current, Modifier) }, label = { Text(l) }) }
         }
@@ -168,6 +170,7 @@ fun Nav6(s: Stil, tab: Int, onTab: (Int) -> Unit) {
 fun Home6(s: Stil, a: Acts) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
         when (s) {
+            Stil.GEMINI -> GmHome(a)
             Stil.MATERIAL -> CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { MatHome(a) }
             Stil.COCKPIT -> CkHome(a)
             Stil.NORRSKEN -> NsHome(a)
@@ -183,6 +186,7 @@ fun Health6(s: Stil, a: Acts) {
     var mode by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
         when (s) {
+            Stil.GEMINI -> GmHealth(a, mode) { mode = it }
             Stil.MATERIAL -> CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { MatHealth(a, mode) { mode = it } }
             Stil.COCKPIT -> CkHealth(a, mode) { mode = it }
             Stil.NORRSKEN -> NsHealth(a, mode) { mode = it }
@@ -603,6 +607,7 @@ private fun hex(c: Color): String = "#%06X".format(c.toArgb() and 0xFFFFFF)
 /** Färger, typsnitt och rundning som webbdelen ska använda, som JSON. */
 fun webTokens(s: Stil, cs: ColorScheme): String {
     val m: Map<String, String> = when (s) {
+        Stil.GEMINI -> mapOf("ink" to "#131314", "text" to "#E3E3E3", "dim" to "#C4C7C5", "glass" to "#1E1F20", "edge" to "transparent", "a1" to "#A8C7FA", "a2" to "#D96570", "onpri" to "#062E6F", "pricont" to "#004A77", "onpricont" to "#C2E7FF", "navbg" to "#1E1F20", "r" to "28px", "font" to "'Google Sans', Roboto, sans-serif")
         Stil.MATERIAL -> mapOf("ink" to hex(cs.surface), "text" to hex(cs.onSurface), "dim" to hex(cs.onSurfaceVariant), "glass" to hex(cs.surfaceContainerHigh), "edge" to "transparent",
             "a1" to hex(cs.primary), "a2" to hex(cs.primary), "onpri" to hex(cs.onPrimary), "pricont" to hex(cs.primaryContainer), "onpricont" to hex(cs.onPrimaryContainer), "navbg" to hex(cs.surfaceContainer), "r" to "24px", "font" to "Roboto, 'Google Sans', sans-serif")
         Stil.COCKPIT -> mapOf("ink" to "#03090D", "text" to "#CFEFF5", "dim" to "#5E8A93", "glass" to "#07161C", "edge" to "#2B5058", "a1" to "#2EF2FF", "a2" to "#2EF2FF", "onpri" to "#03090D", "pricont" to "#0F2A30", "onpricont" to "#2EF2FF", "navbg" to "#03090D", "r" to "4px", "font" to "'Roboto Mono', monospace")
@@ -619,5 +624,174 @@ fun webTokens(s: Stil, cs: ColorScheme): String {
 private fun HourAxis(c: Color, f: androidx.compose.ui.text.font.FontFamily? = null) {
     Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         listOf("00", "06", "12", "18", "24").forEach { Text(it, color = c, fontFamily = f, fontSize = 10.sp) }
+    }
+}
+
+// =====================================================================
+// GEMINI: Gemini-färger, Material 3-former och One UI 9-rubriker
+// =====================================================================
+val G_BG = Color(0xFF131314); val G_CARD = Color(0xFF1E1F20); val G_CARD2 = Color(0xFF282A2C)
+val G_TXT = Color(0xFFE3E3E3); val G_DIM = Color(0xFFC4C7C5); val G_BLUE = Color(0xFFA8C7FA); val G_ONBLUE = Color(0xFF062E6F)
+val G_PINK = Color(0xFFF2B8C6); val G_GREEN = Color(0xFF6DD58C); val G_IND = Color(0xFF004A77); val G_ONIND = Color(0xFFC2E7FF)
+val G1 = Color(0xFF4285F4); val G2 = Color(0xFF9B72CB); val G3 = Color(0xFFD96570)
+val G_GRAD = Brush.linearGradient(listOf(G1, G2, G3))
+
+/** Mörk yta med två mjuka sken, ett blått uppe till vänster och ett rosa nere till höger. */
+@Composable
+fun GmBackdrop() {
+    Canvas(Modifier.fillMaxSize()) {
+        drawRect(G_BG)
+        drawCircle(Brush.radialGradient(listOf(G1.copy(alpha = .22f), Color.Transparent), Offset(0f, 0f), size.width * .9f), size.width * .9f, Offset(0f, 0f))
+        drawCircle(Brush.radialGradient(listOf(G3.copy(alpha = .16f), Color.Transparent), Offset(size.width, size.height), size.width), size.width, Offset(size.width, size.height))
+    }
+}
+
+/** Tre prickar i Gemini-färger som svävar fritt. Visas medan något laddar. */
+@Composable
+fun GmDots(m: Modifier = Modifier, dot: Dp = 8.dp) {
+    val t by rememberInfiniteTransition(label = "prickar").animateFloat(0f, 1f, infiniteRepeatable(tween(2000, easing = LinearEasing)), label = "t")
+    Row(m, horizontalArrangement = Arrangement.spacedBy(dot * .7f), verticalAlignment = Alignment.CenterVertically) {
+        listOf(G1, G2, G3).forEachIndexed { i, c ->
+            val a = (t + i / 3f) * 2f * Math.PI.toFloat()
+            Box(Modifier.offset(x = (cos(a) * 2.5f).dp, y = (sin(a * 1f) * 4f).dp).size(dot).clip(CircleShape).background(c))
+        }
+    }
+}
+
+@Composable
+private fun GmPill(text: String, m: Modifier = Modifier, grad: Boolean = false, click: () -> Unit) {
+    val src = remember { MutableInteractionSource() }; val pressed by src.collectIsPressedAsState()
+    val sc by animateFloatAsState(if (pressed) .95f else 1f, spring(dampingRatio = .5f, stiffness = 500f), label = "tryck")
+    Box(m.scale(sc).clip(CircleShape).then(if (grad) Modifier.background(G_GRAD) else Modifier.background(G_CARD2))
+        .clickable(src, null, role = Role.Button, onClick = click).padding(horizontal = 18.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
+        Text(text, color = if (grad) Color.White else G_TXT, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+private fun greet(): String { val h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY); return when (h) { in 5..9 -> "God morgon"; in 10..17 -> "Hej"; in 18..22 -> "God kväll"; else -> "God natt" } }
+
+@Composable
+private fun GmHeader(title: String, right: @Composable () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.Bottom) {
+        Column(Modifier.weight(1f)) {
+            Text(greet(), color = G_DIM, fontSize = 14.sp)
+            Text(title, color = G_TXT, fontSize = 34.sp, fontWeight = FontWeight.Medium, letterSpacing = (-.5).sp)
+        }
+        right()
+    }
+}
+
+@Composable
+private fun GmStatus() {
+    Row(Modifier.clip(CircleShape).background(G_CARD).padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (D.ready) { Box(Modifier.size(8.dp).clip(CircleShape).background(G_GREEN)); Spacer(Modifier.width(8.dp)); Text("Ansluten", color = G_TXT, fontSize = 13.sp) }
+        else { Text("Söker klockan", color = G_TXT, fontSize = 13.sp); Spacer(Modifier.width(8.dp)); GmDots(dot = 6.dp) }
+    }
+}
+
+@Composable
+private fun GmBar(f: Float, brush: Brush, m: Modifier) {
+    val g = grow6(f)
+    Canvas(m.height(8.dp).fillMaxWidth()) {
+        drawRoundRect(Color.White.copy(alpha = .08f), cornerRadius = CornerRadius(size.height))
+        if (g > 0f) drawRoundRect(brush, size = Size(size.width * g.coerceAtLeast(.04f), size.height), cornerRadius = CornerRadius(size.height))
+    }
+}
+
+@Composable
+private fun GmTile(m: Modifier, label: String, value: String, word: String, f: Float, col: Color, brush: Brush, click: () -> Unit) {
+    Column(m.clip(RoundedCornerShape(24.dp)).background(G_CARD).clickable(role = Role.Button, onClick = click).padding(14.dp)) {
+        Text(label, color = G_DIM, fontSize = 13.sp)
+        Text(value, color = col, fontSize = 24.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        Spacer(Modifier.height(8.dp)); GmBar(f, brush, Modifier)
+        Spacer(Modifier.height(6.dp)); Text(word, color = G_TXT, fontSize = 12.sp, maxLines = 1)
+    }
+}
+
+@Composable
+private fun ColumnScope.GmHome(a: Acts) {
+    GmHeader("Min klocka") {
+        Box(Modifier.size(44.dp).clip(CircleShape).background(G_CARD).clickable(role = Role.Button, onClickLabel = "Byt stil", onClick = a.stil), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.size(22.dp)) { val w = size.width; val p = Path().apply { moveTo(w / 2, 0f); quadraticBezierTo(w / 2, w / 2, w, w / 2); quadraticBezierTo(w / 2, w / 2, w / 2, w); quadraticBezierTo(w / 2, w / 2, 0f, w / 2); quadraticBezierTo(w / 2, w / 2, w / 2, 0f); close() }; drawPath(p, G_GRAD) }
+        }
+    }
+    Spacer(Modifier.height(6.dp)); GmStatus(); Spacer(Modifier.height(10.dp))
+    Row(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(G_CARD).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) { drawCircle(Brush.radialGradient(listOf(G2.copy(alpha = .35f), Color.Transparent)), size.minDimension * .55f) }
+            WatchBody(Modifier.fillMaxSize().clickable(role = Role.Button, onClickLabel = "Urtavlor", onClick = a.dials), Color(0xFF0E0F10), G_CARD2, 30.dp)
+        }
+        Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Urtavla", color = G_BLUE, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text(D.dialName.ifEmpty { "–" }, color = G_TXT, fontSize = 20.sp, fontWeight = FontWeight.Medium, maxLines = 2)
+            Spacer(Modifier.height(4.dp)); GmPill("Byt urtavla", grad = true, click = a.dials)
+        }
+    }
+    Spacer(Modifier.height(10.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        GmTile(Modifier.weight(1f), "Steg", nr(D.steps), stepWord(), sf(), G_BLUE, G_GRAD, a.health)
+        GmTile(Modifier.weight(1f), "Puls", nr(D.pulse), pulseWord(), pulseF(), G_PINK, Brush.horizontalGradient(listOf(G2, G3)), a.health)
+        GmTile(Modifier.weight(1f), "Batteri", if (D.battery >= 0) "${D.battery} %" else "–", battWord(), battF(), G_GREEN, Brush.horizontalGradient(listOf(Color(0xFF1E8E3E), G_GREEN)), {})
+    }
+    Spacer(Modifier.height(10.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        GmPill("Hitta klockan", Modifier.weight(1f), click = a.find)
+        GmPill("Ställ tiden", Modifier.weight(1f), click = a.time)
+    }
+}
+
+@Composable
+private fun GmBars(v: List<Int>, goal: Int, m: Modifier) {
+    val g = grow6(1f)
+    Canvas(m) {
+        val n = v.size.coerceAtLeast(1); val mx = (v.maxOrNull() ?: 0).coerceAtLeast(1).toFloat(); val gap = size.width / n * .28f; val bw = size.width / n - gap
+        v.forEachIndexed { i, x -> val h = (x.coerceAtLeast(0) / mx) * size.height * g; val left = i * (bw + gap) + gap / 2
+            drawRoundRect(Color.White.copy(alpha = .06f), Offset(left, 0f), Size(bw, size.height), CornerRadius(bw / 2))
+            if (h > 0f) drawRoundRect(if (goal > 0 && x >= goal) Brush.verticalGradient(listOf(G_GREEN, Color(0xFF1E8E3E))) else Brush.verticalGradient(listOf(G3, G2, G1), size.height - h, size.height), Offset(left, size.height - h), Size(bw, h), CornerRadius(bw / 2)) }
+    }
+}
+
+@Composable
+private fun ColumnScope.GmHealth(a: Acts, mode: Int, set: (Int) -> Unit) {
+    GmHeader("Hälsa") { GmPill("Hämta", grad = true, click = a.sync) }
+    Spacer(Modifier.height(10.dp))
+    Row(Modifier.fillMaxWidth().clip(CircleShape).background(G_CARD).padding(4.dp)) {
+        MODES.forEachIndexed { i, t -> val on = mode == i
+            val bg by animateColorAsState(if (on) G_IND else Color.Transparent, tween(250), label = "läge")
+            Box(Modifier.weight(1f).clip(CircleShape).background(bg).selectable(selected = on, role = Role.Tab) { set(i) }.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                Text(t, color = if (on) G_ONIND else G_DIM, fontSize = 14.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
+            } }
+    }
+    Spacer(Modifier.height(12.dp))
+    Column(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(G_CARD).padding(18.dp)) {
+        AnimatedContent(mode, transitionSpec = { (fadeIn(tween(220)) + scaleIn(spring(dampingRatio = .8f, stiffness = 380f), initialScale = .96f)) togetherWith fadeOut(tween(100)) }, label = "hälsa") { md ->
+            Column(Modifier.fillMaxSize()) {
+                Text(healthLine(md), color = G_TXT, fontSize = 17.sp, lineHeight = 23.sp)
+                Spacer(Modifier.height(14.dp))
+                when (md) {
+                    0 -> { GmBars(D.hours, 0, Modifier.fillMaxWidth().weight(1f)); HourAxis(G_DIM) }
+                    1 -> { Spark(D.pulseDay, G_PINK, Modifier.fillMaxWidth().weight(1f)); Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Nu" to D.pulse, "Lägst" to plo(), "Högst" to phi()).forEach { (k, v) ->
+                            Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(G_CARD2).padding(10.dp)) { Text(k, color = G_DIM, fontSize = 12.sp); Text(nr(v), color = G_TXT, fontSize = 22.sp, fontWeight = FontWeight.Medium) } } } }
+                    else -> { GmBars(D.week.map { maxOf(0, it) }, D.stepGoal, Modifier.fillMaxWidth().weight(1f))
+                        Row(Modifier.fillMaxWidth().padding(top = 4.dp)) { D.week.forEachIndexed { i, v -> Text((if (v >= D.stepGoal) "✓ " else "") + D.weekDays.getOrElse(i) { "" }, Modifier.weight(1f), color = if (v >= D.stepGoal) G_GREEN else G_DIM, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 1) } } }
+                }
+            }
+        }
+    }
+}
+
+private val GNAV = listOf("Klocka", "Hälsa", "Urtavlor", "Verktyg", "Mer")
+
+/** Svävande meny som en pille, med en markering som glider till vald flik. */
+@Composable
+fun GmNav(tab: Int, onTab: (Int) -> Unit) {
+    Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth().shadow(16.dp, RoundedCornerShape(34.dp)).clip(RoundedCornerShape(34.dp)).background(G_CARD).padding(horizontal = 6.dp, vertical = 8.dp)) {
+        GNAV.forEachIndexed { i, l -> val on = i == tab
+            val w by animateDpAsState(if (on) 56.dp else 32.dp, spring(dampingRatio = .6f, stiffness = 420f), label = "ind")
+            Column(Modifier.weight(1f).selectable(selected = on, role = Role.Tab) { onTab(i) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.width(w).height(32.dp).clip(CircleShape).background(if (on) G_IND else Color.Transparent), contentAlignment = Alignment.Center) { DockIconPub(i, if (on) G_ONIND else G_DIM, Modifier) }
+                Text(l, color = if (on) G_TXT else G_DIM, fontSize = 12.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, modifier = Modifier.padding(top = 3.dp))
+            } }
     }
 }

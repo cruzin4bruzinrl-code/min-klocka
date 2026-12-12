@@ -129,7 +129,11 @@ private fun App(wv: WebView, js: (String) -> Unit) {
     val ctx = LocalContext.current
     val scheme = if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
     val prefs = remember { ctx.getSharedPreferences(WatchService.PREFS, android.content.Context.MODE_PRIVATE) }
-    var stil by remember { mutableStateOf(SEX.firstOrNull { it.name == prefs.getString("ui_stil", "") } ?: Stil.MATERIAL) }
+    var stil by remember {
+        // En gång: byt till den nya Gemini-stilen
+        if (!prefs.getBoolean("gemini1", false)) prefs.edit().putBoolean("gemini1", true).putString("ui_stil", Stil.GEMINI.name).apply()
+        mutableStateOf(SEX.firstOrNull { it.name == prefs.getString("ui_stil", "") } ?: Stil.GEMINI)
+    }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val haptic = LocalHapticFeedback.current
     LaunchedEffect(Unit) {

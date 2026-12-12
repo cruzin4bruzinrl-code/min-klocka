@@ -51,6 +51,7 @@ import kotlin.math.sin
  * inte bara egna färger. Inget snurrar runt i cirklar.
  */
 enum class Stil(val title: String, val blurb: String) {
+    GEMINI("Gemini", "Mörk yta med sken i blått, lila och rosa, stora rubriker som i One UI 9, runda Material 3-kort och prickar som svävar när något laddar."),
     MATERIAL("Material", "Googles egna komponenter: cirkel- och linjeförlopp, listrader, segmentknappar och staplar du kan trycka på."),
     COCKPIT("Cockpit", "Instrumentpanel. Mätare vars visare slår ut, LED-staplar och en svepande avläsning."),
     TIDNING("Tidning", "Som en morgontidning. Siffrorna berättas i meningar och tabeller, timmarna rangordnas."),
@@ -66,6 +67,7 @@ enum class Stil(val title: String, val blurb: String) {
     TIDSLINJE("Tidslinje", "Dagen som en tidslinje med händelser som mest aktiv och målet nått. Menyn till höger.");
 
     fun web(dark: Boolean) = when (this) {
+        GEMINI -> "gemini"
         MATERIAL -> if (dark) "m3pixel" else "m3ljus"
         COCKPIT -> "cockpit"; TIDNING -> "tidning"; BENTO -> "bento"; BRUTAL -> "brutal"; NORRSKEN -> "norrsken"; PRICK -> "prick"
         else -> web3(this)
@@ -73,6 +75,7 @@ enum class Stil(val title: String, val blurb: String) {
 
     /** Färgen på statusraden och om ikonerna där ska vara mörka. */
     fun bars(cs: ColorScheme, dark: Boolean): Pair<Color, Boolean> = when (this) {
+        GEMINI -> G_BG to false
         MATERIAL -> cs.surface to !dark
         COCKPIT -> CK_BG to false
         TIDNING -> TD_PAPER to true
@@ -165,6 +168,7 @@ private fun OldShell(stil: Stil, tab: Int, onTab: (Int) -> Unit, body: @Composab
 fun StilBackdrop(stil: Stil) {
     when (stil) {
         Stil.NORRSKEN -> Aurora()
+        Stil.GEMINI -> GmBackdrop()
         Stil.TERMINAL, Stil.LCD, Stil.KLADD, Stil.RADAR, Stil.KORT, Stil.TIDSLINJE -> Backdrop3(stil)
         else -> Box(Modifier.fillMaxSize().background(when (stil) {
             Stil.MATERIAL -> androidx.compose.material3.MaterialTheme.colorScheme.surface
@@ -201,6 +205,7 @@ fun StilHealth(stil: Stil, a: Acts) = if (stil in SEX) Health6(stil, a) else whe
 fun AnimatedContentTransitionScope<Int>.stilTransition(stil: Stil, from: Int, to: Int): ContentTransform {
     val dir = if (to > from) 1 else -1
     return when (stil) {
+        Stil.GEMINI -> (fadeIn(tween(200)) + scaleIn(spring(dampingRatio = .8f, stiffness = 380f), initialScale = .96f)) togetherWith fadeOut(tween(80))
         // Den nya skärmen glider in ovanpå; den gamla försvinner direkt så att två skärmar aldrig syns genom varandra
         Stil.MATERIAL -> (slideInHorizontally(tween(300, easing = FastOutSlowInEasing)) { it / 5 * dir } + fadeIn(tween(90))) togetherWith fadeOut(tween(60))
         Stil.COCKPIT -> (fadeIn(tween(90)) + scaleIn(tween(260), initialScale = .97f)) togetherWith fadeOut(tween(90))
@@ -301,6 +306,9 @@ private fun MiniPreview(s: Stil, m: Modifier) {
         val w = size.width; val h = size.height
         fun rr(c: Color, x: Float, y: Float, ww: Float, hh: Float, r: Float = 6f) = drawRoundRect(c, Offset(x * w, y * h), Size(ww * w, hh * h), CornerRadius(r))
         when (s) {
+            Stil.GEMINI -> { drawRect(G_BG); drawCircle(Brush.radialGradient(listOf(G1.copy(alpha = .5f), Color.Transparent), Offset(0f, 0f), w), w, Offset(0f, 0f)); drawCircle(Brush.radialGradient(listOf(G3.copy(alpha = .4f), Color.Transparent), Offset(w, h), w), w, Offset(w, h))
+                rr(Color(0xFFE3E3E3), .08f, .08f, .55f, .07f, 8f); rr(G_CARD, .08f, .2f, .84f, .36f, 26f); rr(G_CARD, .08f, .6f, .26f, .14f, 16f); rr(G_CARD, .37f, .6f, .26f, .14f, 16f); rr(G_CARD, .66f, .6f, .26f, .14f, 16f)
+                drawRoundRect(G_GRAD, Offset(w * .5f, h * .44f), Size(w * .36f * (.6f + .4f * k), h * .06f), CornerRadius(40f)); rr(G_CARD, .05f, .86f, .9f, .1f, 40f); rr(G_IND, .08f + k * .6f, .875f, .2f, .07f, 30f) }
             Stil.MATERIAL -> { drawRect(Color(0xFF1D1B20)); rr(Color(0xFF4F378B), .08f, .1f, .84f, .3f, 14f); rr(Color(0xFF2B2930), .08f, .44f, .84f, .2f, 14f); rr(Color(0xFF2B2930), .08f, .68f, .84f, .12f, 14f); drawRect(Color(0xFF211F26), Offset(0f, h * .86f), Size(w, h * .14f)); rr(Color(0xFF4A4458), .06f + k * .6f, .88f, .28f, .08f, 20f) }
             Stil.COCKPIT -> { drawRect(CK_BG); drawArc(CK_DIM, 150f, 240f, false, Offset(w * .15f, h * .12f), Size(w * .7f, w * .7f), style = Stroke(4f)); drawArc(CK_CY, 150f, 240f * (.3f + .5f * k), false, Offset(w * .15f, h * .12f), Size(w * .7f, w * .7f), style = Stroke(4f))
                 for (i in 0 until 8) { val hh = (.1f + .25f * ((i * 37 % 10) / 10f)) * h; drawRect(CK_CY, Offset(w * (.1f + i * .1f), h * .8f - hh), Size(w * .06f, hh)) }
