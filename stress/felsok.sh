@@ -18,13 +18,10 @@ done
 start --es stil GEMINI --ei tab 2; sleep 3; start --es jsb64 ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3N0UHJvZycpLnRleHRDb250ZW50PSdGw7ZyYmVyZWRlciBrbG9ja2Fu4oCmJw==; sleep 3; shot GEMINI_moln1; start --es jsb64 ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3N0UHJvZycpLnRleHRDb250ZW50PSdTa2lja2FyIEF0ZWxpZXIgTm9pciAgNTUgJSc=; sleep 4; shot GEMINI_moln2; start --es jsb64 ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3N0UHJvZycpLnRleHRDb250ZW50PSdTa2lja2FyIEF0ZWxpZXIgTm9pciAgMTAwICUn; sleep 5; shot GEMINI_moln3
 start --es stil GEMINI --ei tab 1 --ez demo true; sleep 1; adb shell input tap 540 440; sleep 1; shot GEMINI_puls; sleep 2; adb shell input tap 960 440; sleep 2; shot GEMINI_vecka
 
-# flikbyte med prickar: filma
-start --es stil GEMINI --ei tab 0 --ez demo true; sleep 6
-adb shell screenrecord --time-limit 9 /sdcard/fx.mp4 &
-REC=$!; sleep 1.5
-adb shell input tap 345 2170; sleep 2.2
-adb shell input tap 540 2170; sleep 2.2
-adb shell input tap 735 2170; sleep 2.2
-wait $REC; sleep 1; adb pull /sdcard/fx.mp4 $OUT/fx.mp4 || true
+# flikbyte med prickar, 25 gånger långsammare så att emulatorn hinner
+start --es stil GEMINI --ei tab 0 --ez demo true --ef fxslow 25; sleep 6
+adb shell input tap 345 2170
+for k in 1 2 3 4 5 6 7 8 9 10; do sleep 2; shot fx_$k; done
+sleep 8
 echo "fx lever: $(adb shell pidof $P)" >> $OUT/steg.txt
 kill $LC 2>/dev/null; grep -A14 "FATAL EXCEPTION" $OUT/logcat.txt > $OUT/krascher.txt; true

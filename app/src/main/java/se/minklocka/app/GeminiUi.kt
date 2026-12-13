@@ -502,6 +502,9 @@ private fun GNew(sym: String, label: String, click: () -> Unit) {
 // Flikbyte: skärmen splittras i prickar som sedan går ihop till nästa skärm
 // ---------------------------------------------------------------------
 
+/** Gör flikbytet långsammare (bara för prov i emulatorn). */
+var fxSlow = 1f
+
 class DotFx {
     var t by mutableFloatStateOf(-1f)
     var busy = false
@@ -546,7 +549,7 @@ class DotFx {
                     t = 0f; go()
                     scope.launch {
                         val s0 = withFrameNanos { it }
-                        while (true) { val now = withFrameNanos { it }; val x = (now - s0) / 1.05e9f; if (x >= 1f) break; t = x }
+                        while (true) { val now = withFrameNanos { it }; val x = (now - s0) / (1.05e9f * fxSlow); if (x >= 1f) break; t = x }
                         t = -1f; img = null; busy = false
                     }
                 } else { busy = false; go() }
