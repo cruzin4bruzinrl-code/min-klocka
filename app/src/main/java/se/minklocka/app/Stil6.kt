@@ -173,7 +173,7 @@ fun Home6(s: Stil, a: Acts) {
             Stil.GEMINI -> GxHome(a)
             Stil.MATERIAL -> CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { MatHome(a) }
             Stil.COCKPIT -> CkHome(a)
-            Stil.NORRSKEN -> NsHome(a)
+            Stil.NORRSKEN -> NsHomeNext(a)
             Stil.LCD -> LcHome(a)
             Stil.KLADD -> KlHome(a)
             else -> RdHome(a)

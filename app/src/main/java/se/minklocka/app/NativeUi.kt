@@ -132,6 +132,8 @@ private fun App(wv: WebView, js: (String) -> Unit) {
     var stil by remember {
         // En gång: byt till den nya Gemini-stilen
         if (!prefs.getBoolean("gemini1", false)) prefs.edit().putBoolean("gemini1", true).putString("ui_stil", Stil.GEMINI.name).apply()
+        // En gång: byt till Norrsken Next Gen
+        if (!prefs.getBoolean("norrsken1", false)) prefs.edit().putBoolean("norrsken1", true).putString("ui_stil", Stil.NORRSKEN.name).apply()
         mutableStateOf(SEX.firstOrNull { it.name == prefs.getString("ui_stil", "") } ?: Stil.GEMINI)
     }
     var tab by rememberSaveable { mutableIntStateOf(0) }
