@@ -65,6 +65,14 @@ private fun beat(ph: Float): Float {
     return (g(ph, .06f) + .55f * g(ph, .24f)).coerceIn(0f, 1f)
 }
 
+/** Sekunder som räknas upp varje bildruta. Läses bara när det ritas, så skärmen byggs inte om hela tiden. */
+@Composable
+private fun frameClock(): MutableFloatState {
+    val t = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) { val s = withFrameNanos { it }; while (true) withFrameNanos { t.floatValue = (it - s) / 1e9f } }
+    return t
+}
+
 @Composable
 fun ColumnScope.NsHomeNext(a: Acts) {
     // Rubrik
@@ -137,10 +145,12 @@ fun ColumnScope.NsHomeNext(a: Acts) {
 /** Det levande klotet. */
 @Composable
 private fun PulseOrb(m: Modifier) {
-    val t = gemTime()
+    val clock = frameClock()
     val fill by animateFloatAsState(stepFrac(), tween(2200, easing = FastOutSlowInEasing), label = "fyll")
     val pulse = S.pulse
     Canvas(m) {
+        if (size.minDimension <= 1f) return@Canvas
+        val t = clock.floatValue
         val period = if (pulse > 0) 60f / pulse.coerceIn(35, 200) else 4.5f
         val ph = (t % period) / period
         val b = if (pulse > 0) beat(ph) else (.5f - .5f * cos(ph * 2f * PI.toFloat()))
@@ -183,13 +193,12 @@ private fun PulseOrb(m: Modifier) {
             fun wave(shift: Float, speed: Float, a2: Float): Path {
                 val p = Path()
                 p.moveTo(0f, size.height)
-                var x = 0f
-                val step = size.width / 48f
                 p.lineTo(0f, top)
-                while (x <= size.width + step) {
-                    val u = x / size.width
+                for (i in 0..48) {
+                    val u = i / 48f
+                    val x = u * size.width
                     val y = top + amp * a2 * sin(u * 2f * PI.toFloat() * 1.3f + t * speed + shift) + amp * .5f * a2 * sin(u * 2f * PI.toFloat() * 2.4f - t * speed * .7f)
-                    p.lineTo(x, y); x += step
+                    p.lineTo(x, y)
                 }
                 p.lineTo(size.width, size.height); p.close()
                 return p
@@ -211,11 +220,12 @@ private fun PulseOrb(m: Modifier) {
 /** Liten prick som slår i pulsens takt. */
 @Composable
 private fun HeartDot() {
-    val t = gemTime()
+    val clock = frameClock()
     val p = S.pulse
-    val period = if (p > 0) 60f / p.coerceIn(35, 200) else 4.5f
-    val b = if (p > 0) beat((t % period) / period) else 0f
-    Box(Modifier.size(10.dp).graphicsLayer { scaleX = 1f + .5f * b; scaleY = 1f + .5f * b }.clip(CircleShape).background(N_PINK))
+    Box(Modifier.size(10.dp).graphicsLayer {
+        val period = if (p > 0) 60f / p.coerceIn(35, 200) else 4.5f
+        val b = if (p > 0) beat((clock.floatValue % period) / period) else 0f
+        scaleX = 1f + .5f * b; scaleY = 1f + .5f * b }.clip(CircleShape).background(N_PINK))
 }
 
 /** Ansluten / söker, med en prick som lyser. */
