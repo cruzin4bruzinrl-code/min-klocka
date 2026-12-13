@@ -1,0 +1,11 @@
+GEMINI_0: knappar=0 flikar=0 valda=0
+GEMINI 0 lever: 2568
+GEMINI_1: knappar=0 flikar=0 valda=0
+GEMINI 1 lever: 2568
+GEMINI_2: knappar=0 flikar=0 valda=0
+GEMINI 2 lever: 2568
+GEMINI_3: knappar=0 flikar=0 valda=1
+GEMINI 3 lever: 2568
+GEMINI_4: knappar=5 flikar=0 valda=1
+GEMINI 4 lever: 2568
+fx lever: 2568
