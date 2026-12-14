@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Min klocka – immersiv prototyp</title>
+<meta name="claude:search" content="En immersiv 3D-prototyp av en app för en smartklocka. Klockan svävar i mörk rymd med steg, puls och batteri som hologram runt sig. Tryck på ett hologram så flyger kameran in till en egen vy för pulsen, stegen eller urtavlorna. Byggd med Three.js, glöd och partiklar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f2f6ff;--dim:rgba(242,246,255,.62);--teal:#2ef2c9;--pink:#ff5d8f;--vio:#8f6bff;--glass:rgba(255,255,255,.07);--edge:rgba(255,255,255,.16)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#03050b;color:var(--ink);font:15px/1.4 Manrope,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ui{position:fixed;inset:0;pointer-events:none}
+.ui *{pointer-events:auto}
+.num{font-family:"Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Klockan i 3D"></canvas>
+
+<style>
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#03050b;z-index:9;transition:opacity 1s}
+#load p{font-family:"Space Grotesk";font-weight:300;font-size:22px;letter-spacing:.02em;color:var(--dim)}
+#load.gone{opacity:0;pointer-events:none}
+</style>
+<div id="load"><p>Startar klockan …</p></div>
+
+<style>
+#top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 18px) 20px 0;display:flex;align-items:center;gap:12px;pointer-events:none;transition:opacity .6s,transform .6s}
+#top h1{margin:0;flex:1;font:300 28px/1 "Space Grotesk",sans-serif;letter-spacing:-.02em}
+#top small{display:block;font:500 11px Manrope;color:var(--dim);letter-spacing:.08em;margin-bottom:6px}
+.pill{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:99px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font-size:12px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+body.away #top{opacity:0;transform:translateY(-14px)}
+</style>
+<header id="top"><h1><small id="greet">GOD KVÄLL</small>Min klocka</h1><div class="pill"><span class="dot" id="ldot"></span><span id="ltxt">Ansluten</span></div></header>
+
+<style>
+#lines{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .5s}
+#lines line{stroke:rgba(180,255,240,.35);stroke-width:1}
+#lines circle{fill:var(--teal)}
+.holo{position:fixed;left:0;top:0;padding:10px 14px 11px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.03));border:1px solid var(--edge);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);text-align:left;min-width:104px;transition:opacity .5s,scale .25s;will-change:transform;box-shadow:0 0 30px rgba(46,242,201,.08),inset 0 1px 0 rgba(255,255,255,.12)}
+.holo:active{scale:.94}
+.holo span{display:block;font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.06em}
+.holo b{display:block;font:300 30px/1.05 "Space Grotesk";letter-spacing:-.03em}
+.holo i{display:block;font-style:normal;font-size:12px;font-weight:600;margin-top:2px}
+body.away .holo,body.away #lines{opacity:0;pointer-events:none}
+#hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;font-size:12px;color:var(--dim);transition:opacity .6s}
+#hint em{display:block;font-style:normal;font-size:10px;opacity:.6;margin-top:4px}
+body.away #hint{opacity:0}
+</style>
+<svg id="lines"></svg>
+<div class="ui">
+  <button class="holo" data-v="steg" id="h-steg"><span>STEG</span><b class="num" id="hs">–</b><i style="color:var(--teal)" id="hsw">Över halvvägs</i></button>
+  <button class="holo" data-v="puls" id="h-puls"><span>PULS</span><b class="num" id="hp">72</b><i style="color:var(--pink)" id="hpw">Lugn</i></button>
+  <button class="holo" data-v="batt" id="h-batt"><span>BATTERI</span><b class="num" id="hb">76%</b><i style="color:#7ab8ff" id="hbw">Bra</i></button>
+  <button class="holo" data-v="tavlor" id="h-tavlor"><span>URTAVLA</span><b class="num" style="font-size:20px" id="hf">Norrsken</b><i style="color:var(--vio)">Byt →</i></button>
+</div>
+<p id="hint">Tryck på något som svävar · dra för att vrida klockan<em id="demo">Prototyp med exempeldata</em></p>
+
+<style>
+#back{position:fixed;left:16px;top:calc(env(safe-area-inset-top) + 16px);width:48px;height:48px;border-radius:50%;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .5s}
+body.away #back{opacity:1;pointer-events:auto}
+.view{position:fixed;left:0;right:0;bottom:0;padding:90px 22px calc(env(safe-area-inset-bottom) + 26px);background:linear-gradient(rgba(3,5,11,0),rgba(3,5,11,.78) 45%,rgba(3,5,11,.92));opacity:0;transform:translateY(30px);transition:opacity .7s .35s,transform .8s .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.view.on{opacity:1;transform:none;pointer-events:auto}
+.view .k{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--dim)}
+.view .big{font:300 88px/.95 "Space Grotesk";letter-spacing:-.05em;margin:6px 0 4px}
+.view .big small{font-size:18px;letter-spacing:0;color:var(--dim);margin-left:6px}
+.view p{margin:6px 0 0;font-size:16px;max-width:34ch;color:rgba(242,246,255,.86)}
+.chips{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.chip{padding:8px 13px;border-radius:99px;background:var(--glass);border:1px solid var(--edge);font-size:13px;font-weight:600}
+.row{display:flex;gap:10px;margin-top:18px}
+.btn{height:52px;padding:0 22px;border-radius:99px;background:var(--glass);border:1px solid var(--edge);font-weight:700;font-size:15px;transition:scale .2s}
+.btn:active{scale:.94}
+.btn.go{flex:1;background:linear-gradient(120deg,var(--teal),#5aa9ff);color:#02150f;border:0;box-shadow:0 0 30px rgba(46,242,201,.35)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 24px);translate:-50% -20px;opacity:0;transition:.5s;pointer-events:none}
+#toast.on{opacity:1;translate:-50% 0}
+</style>
+<button id="back" aria-label="Tillbaka"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+
+<section class="view" id="v-puls">
+  <div class="k">PULS JUST NU</div>
+  <div class="big num"><span id="vp">72</span><small>slag/min</small></div>
+  <p id="vpt">Lugnt och fint. I dag har pulsen legat mellan 61 och 102.</p>
+  <div class="chips" id="vpc"><span class="chip">Lägst 61</span><span class="chip">Högst 102</span></div>
+</section>
+
+<section class="view" id="v-steg">
+  <div class="k">STEG I DAG</div>
+  <div class="big num"><span id="vs">6 843</span><small id="vsg">av 8 000</small></div>
+  <p id="vst">Du rörde dig mest klockan 08 och 16. 1 157 steg kvar till målet.</p>
+</section>
+
+<section class="view" id="v-batt">
+  <div class="k">BATTERI</div>
+  <div class="big num"><span id="vb">76</span><small>%</small></div>
+  <p id="vbt">Räcker ungefär 4 dagar till. Ladda när den lyser rosa.</p>
+</section>
+
+<section class="view" id="v-tavlor">
+  <div class="k">URTAVLOR</div>
+  <div class="big num" style="font-size:52px" id="fname">Norrsken</div>
+  <p id="fdesc">Långsamt norrsken bakom stora siffror.</p>
+  <div class="row"><button class="btn" id="prev" aria-label="Föregående">←</button><button class="btn go" id="use">Använd på klockan</button><button class="btn" id="next" aria-label="Nästa">→</button></div>
+</section>
+<div id="toast" class="pill"><span class="dot"></span>Skickad till klockan</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+{
+const APP = !!window.Hem;
+const D = { steps: 6843, goal: 8000, pulse: 72, batt: 76, ready: true, dialName: '', pday: [61, 70, 102, 88],
+  hours: [0,0,0,0,0,0,120,640,910,300,220,480,760,350,200,410,900,620,280,130,90,40,0,0] };
+const $ = s => document.querySelector(s);
+const h = new Date().getHours();
+$('#greet').textContent = h < 5 ? 'GOD NATT' : h < 10 ? 'GOD MORGON' : h < 18 ? 'HEJ' : h < 23 ? 'GOD KVÄLL' : 'GOD NATT';
+const fmt = n => n.toLocaleString('sv-SE').replace(/ /g, ' ');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function render() {
+  const nr = v => v < 0 ? '–' : fmt(v), set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+  const sp = D.steps < 0 ? 0 : Math.round(D.steps * 100 / Math.max(1, D.goal)), left = Math.max(0, D.goal - Math.max(0, D.steps));
+  const sw = D.steps < 0 ? 'Inte hämtat' : sp >= 100 ? 'Målet klart!' : sp >= 50 ? 'Över halvvägs' : 'Kom igen!';
+  const pw = D.pulse <= 0 ? 'Inte mätt' : D.pulse < 50 ? 'Låg' : D.pulse <= 100 ? 'Lugn' : D.pulse <= 130 ? 'Hög' : 'Mycket hög';
+  const bw = D.batt < 0 ? '–' : D.batt >= 80 ? 'Fullt' : D.batt >= 50 ? 'Bra' : D.batt >= 20 ? 'Okej' : 'Ladda!';
+  if (performance.now() - t0 > 1800) set('#hs', nr(D.steps));
+  set('#hsw', sw); set('#hp', D.pulse > 0 ? D.pulse : '–'); set('#hpw', pw); set('#hb', D.batt < 0 ? '–' : D.batt + '%'); set('#hbw', bw);
+  set('#hf', D.dialName || 'Urtavla');
+  set('#ltxt', D.ready ? 'Ansluten' : 'Söker'); $('#ldot').style.background = D.ready ? '' : '#ffb020';
+  set('#vp', D.pulse > 0 ? D.pulse : '–');
+  const pd = (D.pday || []).filter(v => v > 0), lo = pd.length ? Math.min(...pd) : -1, hi = pd.length ? Math.max(...pd) : -1;
+  set('#vpt', lo > 0 ? `Pulsen har legat mellan ${lo} och ${hi} i dag. ${hi <= 100 ? 'Lugnt och fint!' : 'Den gick upp när du rörde dig.'}` : 'Ingen puls mätt ännu. Mät på klockan.');
+  $('#vpc').innerHTML = lo > 0 ? `<span class="chip">Lägst ${lo}</span><span class="chip">Högst ${hi}</span>` : '';
+  set('#vs', nr(D.steps)); set('#vsg', 'av ' + fmt(D.goal));
+  const top = D.hours.map((v, i) => [v, i]).filter(a => a[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 2).map(a => String(a[1]).padStart(2, '0')).sort();
+  set('#vst', D.steps < 0 ? 'Stegen är inte hämtade än.' : (top.length ? `Du rörde dig mest klockan ${top.join(' och ')}. ` : 'Inga steg ännu i dag. ') + (sp >= 100 ? 'Målet är klart!' : fmt(left) + ' steg kvar till målet.'));
+  set('#vb', D.batt < 0 ? '–' : D.batt);
+  set('#vbt', D.batt < 0 ? 'Batteriet är inte hämtat än.' : D.batt < 20 ? 'Dags att ladda snart.' : D.batt < 50 ? 'Räcker en stund till. Ladda i kväll.' : 'Gott om ström. Ingen brådska att ladda.');
+  }
+
+// ---------- grund ----------
+const canvas = $('#c');
+const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const dpr = Math.min(devicePixelRatio, 2);
+R.setPixelRatio(dpr);
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x03050b);
+scene.fog = new THREE.FogExp2(0x03050b, .025);
+const cam = new THREE.PerspectiveCamera(42, 1, .1, 400);
+const pm = new THREE.PMREMGenerator(R);
+scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
+
+const comp = new EffectComposer(R);
+comp.addPass(new RenderPass(scene, cam));
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .7, .5, .6);
+comp.addPass(bloom);
+comp.addPass(new OutputPass());
+
+function glowTex(stops) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  stops.forEach(([o, col]) => gr.addColorStop(o, col));
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const softDot = glowTex([[0, 'rgba(255,255,255,1)'], [.25, 'rgba(255,255,255,.5)'], [1, 'rgba(255,255,255,0)']]);
+
+// ---------- rymden ----------
+{
+  const n = 2600, p = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const r = 40 + Math.random() * 90, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+    p.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) * .6, -Math.abs(r * Math.sin(ph) * Math.sin(th)) - 10], i * 3);
+    const w = .6 + Math.random() * .4, tint = Math.random();
+    col.set(tint < .15 ? [.6 * w, .9 * w, 1 * w] : tint < .25 ? [1 * w, .75 * w, .9 * w] : [w, w, w], i * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: .35, map: softDot, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+  const neb = [[0x1de9b6, -14, 6, -40, 46, .22], [0x7c4dff, 16, -4, -46, 56, .26], [0x2979ff, -4, -14, -36, 40, .18], [0xff5d8f, 20, 14, -60, 40, .08]];
+  neb.forEach(([c, x, y, z, s, o]) => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex([[0, 'rgba(255,255,255,1)'], [1, 'rgba(255,255,255,0)']]), color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending }));
+    sp.position.set(x, y, z); sp.scale.set(s, s, 1); scene.add(sp);
+  });
+}
+// svävande damm runt klockan
+const dust = (() => {
+  const n = 420, p = new Float32Array(n * 3), sp = new Float32Array(n);
+  for (let i = 0; i < n; i++) { p.set([(Math.random() - .5) * 14, (Math.random() - .5) * 10, (Math.random() - .5) * 8 - 1], i * 3); sp[i] = .05 + Math.random() * .2; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ size: .06, map: softDot, color: 0xbfffee, transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending }));
+  m.userData.sp = sp; scene.add(m); return m;
+})();
+
+// ---------- klockan ----------
+const watch = new THREE.Group(); scene.add(watch);
+const metal = new THREE.MeshPhysicalMaterial({ color: 0x23272f, metalness: 1, roughness: .26, clearcoat: 1, clearcoatRoughness: .15 });
+const rubber = new THREE.MeshPhysicalMaterial({ color: 0x050608, metalness: 0, roughness: .7, envMapIntensity: .25, sheen: .6, sheenColor: new THREE.Color(0x1c3440), sheenRoughness: .6 });
+watch.add(new THREE.Mesh(new RoundedBoxGeometry(1.72, 2.02, .46, 6, .4), metal));
+const bez = new THREE.Mesh(new RoundedBoxGeometry(1.54, 1.84, .06, 5, .32), new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: .05, clearcoat: 1 }));
+bez.position.z = .22; watch.add(bez);
+const crown = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .16, 32), metal);
+crown.rotation.z = Math.PI / 2; crown.position.set(.9, .3, 0); watch.add(crown);
+const btn2 = new THREE.Mesh(new RoundedBoxGeometry(.06, .34, .12, 3, .03), metal); btn2.position.set(.875, -.22, 0); watch.add(btn2);
+for (const sgn of [1, -1]) {
+  for (let j = 0; j < 9; j++) {
+    const a = j * .2, Rr = 1.15;
+    const link = new THREE.Mesh(new RoundedBoxGeometry(1.22, .25, .15, 3, .06), rubber);
+    link.position.set(0, sgn * (1.0 + Math.sin(a) * Rr), -(1 - Math.cos(a)) * Rr - .02);
+    link.rotation.x = -sgn * a; watch.add(link);
+  }
+}
+// skärmen
+const SW = 512, SH = 612;
+const scr = document.createElement('canvas'); scr.width = SW; scr.height = SH;
+const sctx = scr.getContext('2d');
+const stex = new THREE.CanvasTexture(scr); stex.colorSpace = THREE.SRGBColorSpace; stex.anisotropy = 4;
+const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.44, 1.72), new THREE.MeshBasicMaterial({ map: stex, toneMapped: false }));
+screen.position.z = .252; watch.add(screen);
+// glas med glans
+const glassM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .035, roughness: 0, metalness: 0, clearcoat: 1, envMapIntensity: 1 });
+const glassP = new THREE.Mesh(new RoundedBoxGeometry(1.5, 1.8, .02, 4, .3), glassM); glassP.position.z = .262; watch.add(glassP);
+
+// ljus
+scene.add(new THREE.AmbientLight(0x223344, .6));
+const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(3, 5, 6); scene.add(key);
+const rimA = new THREE.PointLight(0x1de9b6, 30, 12); rimA.position.set(-3, 1.5, -1.5); scene.add(rimA);
+const rimB = new THREE.PointLight(0x8f6bff, 30, 12); rimB.position.set(3, -1, -1.5); scene.add(rimB);
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex([[0, 'rgba(255,255,255,.9)'], [.4, 'rgba(255,255,255,.25)'], [1, 'rgba(255,255,255,0)']]), color: 0x1de9b6, transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending }));
+halo.scale.set(7, 7, 1); halo.position.z = -1.2; watch.add(halo);
+
+// pulsvågor (ringar som sprids från klockan)
+const rings = [0, 1].map(() => {
+  const m = new THREE.Mesh(new THREE.RingGeometry(1, 1.025, 96), new THREE.MeshBasicMaterial({ color: 0xff5d8f, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  m.position.z = -.3; watch.add(m); return m;
+});
+
+// ---------- urtavlor ----------
+const FACES = [
+  { n: 'Norrsken', d: 'Långsamt norrsken bakom stora siffror.' },
+  { n: 'Puls', d: 'Svart med pulsen som en levande linje.' },
+  { n: 'Chrono', d: 'Analog med mjuk sekundvisare.' },
+  { n: 'Block', d: 'Jättesiffror i stora färgfält.' }
+];
+let face = 0, pick = 0;
+const beat = ph => { const g = (x, m) => Math.exp(-(((x - m) / .055) ** 2)); return Math.min(1, g(ph, .06) + .55 * g(ph, .24)); };
+
+function drawFace(g, idx, t, w, hh) {
+  const now = new Date(), H = String(now.getHours()).padStart(2, '0'), M = String(now.getMinutes()).padStart(2, '0');
+  g.save(); g.clearRect(0, 0, w, hh);
+  g.beginPath(); g.roundRect(0, 0, w, hh, w * .17); g.clip();
+  g.fillStyle = '#000'; g.fillRect(0, 0, w, hh);
+  const sf = D.steps / D.goal;
+  if (idx === 0) {
+    const blob = (x, y, r, c) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, hh); };
+    blob(w * (.3 + .25 * Math.sin(t * .23)), hh * .25, w * .8, 'rgba(29,233,182,.55)');
+    blob(w * (.75 - .2 * Math.sin(t * .17)), hh * .55, w * .85, 'rgba(124,77,255,.55)');
+    blob(w * .4, hh * (.95 + .05 * Math.sin(t * .3)), w * .6, 'rgba(41,121,255,.45)');
+    g.fillStyle = '#fff'; g.textAlign = 'center';
+    g.font = `300 ${w * .36}px "Space Grotesk"`; g.fillText(H, w / 2, hh * .42);
+    g.fillText(M, w / 2, hh * .74);
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.roundRect(w * .18, hh * .84, w * .64, 12, 6); g.fill();
+    g.fillStyle = '#2ef2c9'; g.beginPath(); g.roundRect(w * .18, hh * .84, w * .64 * sf, 12, 6); g.fill();
+  } else if (idx === 1) {
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `500 ${w * .28}px "Space Grotesk"`; g.fillText(`${H}:${M}`, w / 2, hh * .3);
+    const per = 60 / (D.pulse > 0 ? D.pulse : 60); g.lineWidth = 6; g.strokeStyle = '#ff5d8f'; g.shadowColor = '#ff5d8f'; g.shadowBlur = 18;
+    g.beginPath();
+    for (let x = 0; x <= w; x += 4) { const ph = (((x / w) * 2.2 - t / per) % 1 + 1) % 1; const y = hh * .58 - beat(ph) * hh * .16 + (ph > .2 && ph < .26 ? hh * .05 : 0); x ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke(); g.shadowBlur = 0;
+    g.font = `300 ${w * .2}px "Space Grotesk"`; g.fillText(D.pulse, w / 2, hh * .9);
+  } else if (idx === 2) {
+    const cx = w / 2, cy = hh / 2, r = w * .44;
+    const gr = g.createRadialGradient(cx, cy - r * .3, 0, cx, cy, r * 1.3); gr.addColorStop(0, '#1b2435'); gr.addColorStop(1, '#05070c'); g.fillStyle = gr; g.fillRect(0, 0, w, hh);
+    for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2, l = i % 5 ? .93 : .84; g.strokeStyle = i % 5 ? 'rgba(255,255,255,.35)' : '#fff'; g.lineWidth = i % 5 ? 2 : 5; g.beginPath(); g.moveTo(cx + Math.sin(a) * r * l, cy - Math.cos(a) * r * l); g.lineTo(cx + Math.sin(a) * r, cy - Math.cos(a) * r); g.stroke(); }
+    const s = now.getSeconds() + now.getMilliseconds() / 1000, m = now.getMinutes() + s / 60, hr = now.getHours() % 12 + m / 60;
+    const hand = (a, len, wd, c) => { g.strokeStyle = c; g.lineWidth = wd; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx - Math.sin(a) * r * .1, cy + Math.cos(a) * r * .1); g.lineTo(cx + Math.sin(a) * r * len, cy - Math.cos(a) * r * len); g.stroke(); };
+    hand(hr / 12 * Math.PI * 2, .5, 12, '#fff'); hand(m / 60 * Math.PI * 2, .78, 8, '#fff'); hand(s / 60 * Math.PI * 2, .86, 3, '#ff5d8f');
+    g.fillStyle = '#ff5d8f'; g.beginPath(); g.arc(cx, cy, 9, 0, 7); g.fill();
+  } else {
+    g.fillStyle = '#ffe14d'; g.fillRect(0, 0, w, hh * .5);
+    g.fillStyle = '#2ef2c9'; g.fillRect(0, hh * .5, w * sf, hh * .5);
+    g.fillStyle = '#16181f'; g.fillRect(w * sf, hh * .5, w * (1 - sf), hh * .5);
+    g.fillStyle = '#0a0a0a'; g.textAlign = 'left'; g.font = `700 ${w * .42}px "Space Grotesk"`; g.fillText(H, w * .06, hh * .42);
+    g.fillStyle = '#fff'; g.fillText(M, w * .06, hh * .92);
+  }
+  g.restore();
+}
+
+// galleriets skärmar
+const gal = new THREE.Group(); gal.position.set(0, -.75, 1.4); scene.add(gal);
+const galItems = FACES.map((f, i) => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 306;
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(.72, .86), new THREE.MeshBasicMaterial({ map: tx, transparent: true, opacity: 0, toneMapped: false }));
+  const fr = new THREE.Mesh(new RoundedBoxGeometry(.8, .94, .06, 4, .15), new THREE.MeshPhysicalMaterial({ color: 0x22262e, metalness: 1, roughness: .3, transparent: true, opacity: 0 }));
+  fr.position.z = -.04; m.add(fr); gal.add(m);
+  return { m, fr, c, tx, g: c.getContext('2d') };
+});
+
+// staplar för stegen per timme
+const bars = new THREE.Group(); bars.position.set(0, -2.1, -1.2); scene.add(bars);
+const maxH = Math.max(...D.hours);
+const barM = D.hours.map((v, i) => {
+  const c = new THREE.Color().lerpColors(new THREE.Color(0x2979ff), new THREE.Color(0x2ef2c9), v / maxH);
+  const b = new THREE.Mesh(new RoundedBoxGeometry(.3, 1, .3, 2, .06), new THREE.MeshPhysicalMaterial({ color: c, emissive: c, emissiveIntensity: .15, transparent: true, opacity: 0, roughness: .2, clearcoat: 1 }));
+  b.geometry.translate(0, .5, 0); b.position.x = (i - 11.5) * .42; b.scale.y = .001; bars.add(b); return b;
+});
+
+// EKG-linje för pulsen
+const ecgN = 260, ecgP = new Float32Array(ecgN * 3);
+const ecgG = new THREE.BufferGeometry(); ecgG.setAttribute('position', new THREE.BufferAttribute(ecgP, 3));
+const ecg = new THREE.Line(ecgG, new THREE.LineBasicMaterial({ color: 0xff8fb0, transparent: true, opacity: 0, toneMapped: false }));
+ecg.position.set(0, 0, 1.2); scene.add(ecg);
+
+// batteri: en lysande stav som fylls
+const cell = new THREE.Group(); cell.position.set(2.2, 0, .2); scene.add(cell);
+const cellShell = new THREE.Mesh(new RoundedBoxGeometry(.5, 2.2, .5, 4, .2), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0, roughness: 0, transmission: 0, clearcoat: 1 }));
+const cellFill = new THREE.Mesh(new RoundedBoxGeometry(.38, 2.04, .38, 4, .16), new THREE.MeshBasicMaterial({ color: 0x5aa9ff, transparent: true, opacity: 0, toneMapped: false }));
+cellFill.geometry.translate(0, 1.02, 0); cellFill.position.y = -1.02; cellFill.scale.y = .001;
+cell.add(cellShell, cellFill);
+
+// ---------- kamera och vyer ----------
+const V = {
+  home:   { p: [0, .15, 7.6], l: [0, 0, 0], wr: [0, 0, 0], wp: [0, 0, 0] },
+  puls:   { p: [-1.4, .4, 5.2], l: [.4, 0, .6], wr: [0, .55, 0], wp: [0, .6, -.8] },
+  steg:   { p: [3.4, 1.4, 6.6], l: [0, -.6, -.6], wr: [-.2, -.5, 0], wp: [0, 1.5, -.5] },
+  batt:   { p: [.6, .2, 5.6], l: [1, 0, 0], wr: [0, -.45, 0], wp: [-.4, .1, 0] },
+  tavlor: { p: [0, .2, 7.4], l: [0, -.2, 0], wr: [.1, 0, 0], wp: [0, 1.55, -1.2] }
+};
+let view = 'home', tw = null;
+const camP = new THREE.Vector3(...V.home.p), camL = new THREE.Vector3(...V.home.l);
+const wRot = new THREE.Vector3(), wPos = new THREE.Vector3();
+const fade = { puls: 0, steg: 0, batt: 0, tavlor: 0 };
+const ease = x => x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+function go(v) {
+  if (v === view) return;
+  const s = V[v];
+  tw = { t0: performance.now(), dur: reduce ? 1 : 1500, fp: camP.clone(), fl: camL.clone(), fr: wRot.clone(), fw: wPos.clone(), tp: new THREE.Vector3(...s.p), tl: new THREE.Vector3(...s.l), tr: new THREE.Vector3(...s.wr), tw2: new THREE.Vector3(...s.wp) };
+  view = v;
+  if (APP) try { Hem.away(v !== 'home'); } catch {}
+  document.body.classList.toggle('away', v !== 'home');
+  document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
+  if (v === 'tavlor') { pick = face; showPick(); }
+  if (navigator.vibrate) try { navigator.vibrate(8); } catch {}
+}
+document.querySelectorAll('.holo').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); if (APP && b.dataset.v === 'tavlor') { try { navigator.vibrate(8); } catch {} Hem.open('dials'); return; } go(b.dataset.v); }));
+$('#back').addEventListener('click', () => go('home'));
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') go('home');
+  if (view === 'tavlor' && e.key === 'ArrowLeft') step(-1);
+  if (view === 'tavlor' && e.key === 'ArrowRight') step(1);
+});
+function showPick() { $('#fname').textContent = FACES[pick].n; $('#fdesc').textContent = FACES[pick].d; }
+function step(d) { pick = (pick + d + FACES.length) % FACES.length; showPick(); }
+$('#prev').addEventListener('click', () => step(-1));
+$('#next').addEventListener('click', () => step(1));
+$('#use').addEventListener('click', () => {
+  face = pick; $('#hf').textContent = FACES[face].n; flash = 1;
+  const t = $('#toast'); t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1600);
+});
+let flash = 0;
+
+// dra för att vrida, svep i galleriet
+let drag = null, yaw = 0, pitch = 0, vy = 0, vp = 0;
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, x0: e.clientX, t: performance.now() }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+  if (view !== 'tavlor') { vy = dx * .008; vp = dy * .006; yaw += vy; pitch = Math.max(-.6, Math.min(.6, pitch + vp)); }
+});
+canvas.addEventListener('pointerup', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x0;
+  if (view === 'tavlor' && Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+  drag = null;
+});
+
+// ---------- hologrammens placering ----------
+const anchors = { steg: [-1.45, 1.15, .25], puls: [1.45, .55, .25], batt: [-1.45, -1.05, .25], tavlor: [1.4, -1.3, .25] };
+const spots = { steg: [-2.75, 2.2], puls: [2.3, 1.1], batt: [-2.6, -1.6], tavlor: [2.25, -2.4] };
+const holoEl = Object.fromEntries(Object.keys(anchors).map(k => [k, $('#h-' + k)]));
+const svg = $('#lines');
+svg.innerHTML = Object.keys(anchors).map(k => `<line id="l-${k}"/><circle id="c-${k}" r="3"/>`).join('');
+const tmp = new THREE.Vector3();
+function proj(v) { tmp.copy(v).project(cam); return [(tmp.x + 1) / 2 * innerWidth, (1 - tmp.y) / 2 * innerHeight]; }
+
+// ---------- storlek ----------
+function size() {
+  const w = innerWidth, hh = innerHeight;
+  R.setSize(w, hh, false); comp.setSize(w, hh);
+  bloom.resolution.set(w * dpr / 2, hh * dpr / 2);
+  cam.aspect = w / hh;
+  cam.fov = w / hh < .7 ? 50 : 42;
+  cam.updateProjectionMatrix();
+}
+addEventListener('resize', size); size();
+
+// ---------- bild för bild ----------
+const clock = new THREE.Clock();
+let fr = 0, lastFace = -1;
+function frame() {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  // kameraflygning
+  if (tw) {
+    const k = ease(Math.min(1, (performance.now() - tw.t0) / tw.dur));
+    camP.lerpVectors(tw.fp, tw.tp, k); camL.lerpVectors(tw.fl, tw.tl, k);
+    wRot.lerpVectors(tw.fr, tw.tr, k); wPos.lerpVectors(tw.fw, tw.tw2, k);
+    if (k >= 1) tw = null;
+  }
+  for (const k in fade) fade[k] += ((view === k ? 1 : 0) - fade[k]) * Math.min(1, dt * 3);
+  // svävar och andas, fjädrar tillbaka när du släpper
+  if (!drag) { yaw *= .94; pitch *= .94; }
+  const fl = reduce ? 0 : 1;
+  const sway = Math.sin(t * .4) * .14 * fl;
+  cam.position.set(camP.x + Math.sin(t * .13) * .15 * fl, camP.y + Math.sin(t * .17) * .1 * fl, camP.z);
+  cam.lookAt(camL);
+  watch.position.set(wPos.x, wPos.y + Math.sin(t * .8) * .08 * fl, wPos.z);
+  watch.rotation.set(wRot.x + pitch + Math.sin(t * .5) * .04 * fl, wRot.y + yaw + sway, wRot.z + Math.sin(t * .3) * .02 * fl);
+
+  // puls
+  const per = 60 / (D.pulse > 0 ? D.pulse : 60), ph = (t % per) / per, b = D.pulse > 0 ? beat(ph) : .3;
+  rimA.intensity = 22 + 18 * b; halo.material.opacity = .28 + .14 * b;
+  rings.forEach((r, i) => { const p = (ph + i * .5) % 1; const s = 1.25 + p * 1.6; r.scale.set(s, s * 1.15, 1); r.material.opacity = (1 - p) * (.18 + .5 * fade.puls); });
+
+  // damm som stiger
+  const dp = dust.geometry.attributes.position.array, sp = dust.userData.sp;
+  for (let i = 0; i < sp.length; i++) { dp[i * 3 + 1] += sp[i] * dt; if (dp[i * 3 + 1] > 5) dp[i * 3 + 1] = -5; }
+  dust.geometry.attributes.position.needsUpdate = true;
+
+  // klockans skärm (30 bilder/s räcker)
+  fr++;
+  const shown = view === 'tavlor' ? pick : face;
+  if (dialImg && view !== 'tavlor') { if (lastFace !== -2) { sctx.save(); sctx.fillStyle = '#000'; sctx.fillRect(0, 0, SW, SH); sctx.beginPath(); sctx.roundRect(0, 0, SW, SH, SW * .17); sctx.clip(); const k = Math.max(SW / dialImg.width, SH / dialImg.height); sctx.drawImage(dialImg, (SW - dialImg.width * k) / 2, (SH - dialImg.height * k) / 2, dialImg.width * k, dialImg.height * k); sctx.restore(); stex.needsUpdate = true; lastFace = -2; } }
+  else if (fr % 2 === 0 || shown !== lastFace) { drawFace(sctx, shown, t, SW, SH); stex.needsUpdate = true; lastFace = shown; }
+  if (flash > 0) { flash = Math.max(0, flash - dt * 1.5); }
+  screen.material.color.setScalar(.85 + flash * 1.2);
+
+  // galleri
+  const gv = fade.tavlor;
+  galItems.forEach((it, i) => {
+    let d = i - pick; if (d > 2) d -= 4; if (d < -2) d += 4;
+    const tx = d * 1.05, ts = d === 0 ? 1.35 : .9;
+    it.m.position.x += (tx - it.m.position.x) * Math.min(1, dt * 7);
+    it.m.position.z += ((d === 0 ? .35 : -Math.abs(d) * .25) - it.m.position.z) * Math.min(1, dt * 7);
+    const s = it.m.scale.x + (ts - it.m.scale.x) * Math.min(1, dt * 7); it.m.scale.set(s, s, s);
+    it.m.rotation.y = -d * .35;
+    it.m.material.opacity = gv * (Math.abs(d) > 1 ? .35 : 1); it.fr.material.opacity = it.m.material.opacity;
+    it.m.visible = gv > .01;
+    if (it.m.visible && fr % 3 === 0) { drawFace(it.g, i, t, 256, 306); it.tx.needsUpdate = true; }
+  });
+
+  // staplar
+  barM.forEach((m, i) => {
+    const mh = Math.max(1, ...D.hours), target = fade.steg > .5 ? Math.max(.04, D.hours[i] / mh * 2.6) : .001;
+    m.scale.y += (target - m.scale.y) * Math.min(1, dt * (2 + (i % 24) * .25));
+    m.material.opacity = fade.steg; m.visible = fade.steg > .01;
+  });
+  bars.position.y = -2.1 + (1 - fade.steg) * -.6;
+
+  // EKG
+  ecg.visible = fade.puls > .01; ecg.material.opacity = fade.puls;
+  if (ecg.visible) {
+    for (let i = 0; i < ecgN; i++) {
+      const x = (i / (ecgN - 1) - .5) * 9, u = i / ecgN;
+      const p2 = (((u * 3 - t / per) % 1) + 1) % 1;
+      const y = beat(p2) * .9 - (p2 > .1 && p2 < .14 ? .25 : 0);
+      ecgP.set([x, y - .4, 0], i * 3);
+    }
+    ecgG.attributes.position.needsUpdate = true;
+  }
+
+  // batteri
+  cell.visible = fade.batt > .01;
+  cellShell.material.opacity = fade.batt * .14; cellFill.material.opacity = fade.batt * .95;
+  cellFill.scale.y += ((fade.batt > .5 ? D.batt / 100 : .001) - cellFill.scale.y) * Math.min(1, dt * 2.5);
+  cell.position.y = Math.sin(t * .9) * .06;
+
+  // hologram
+  cam.updateMatrixWorld(); watch.updateMatrixWorld();
+  for (const k in anchors) {
+    const a = new THREE.Vector3(...anchors[k]).applyMatrix4(watch.matrixWorld);
+    const [ax, ay] = proj(a);
+    const s = spots[k];
+    const hv = new THREE.Vector3(s[0] + Math.sin(t * .6 + s[1]) * .06 * fl, s[1] + Math.cos(t * .5 + s[0]) * .08 * fl, .6);
+    const [hx, hy] = proj(hv);
+    const el = holoEl[k], w = el.offsetWidth, hh = el.offsetHeight;
+    const x = Math.max(10, Math.min(innerWidth - w - 10, hx - w / 2)), y = Math.max(90, Math.min(innerHeight - hh - 70, hy - hh / 2));
+    el.style.transform = `translate(${x}px,${y}px)`;
+    const ln = svg.querySelector('#l-' + k), c = svg.querySelector('#c-' + k);
+    const ex = ax < x ? x : ax > x + w ? x + w : ax, ey = ay < y ? y : ay > y + hh ? y + hh : ay;
+    ln.setAttribute('x1', ax); ln.setAttribute('y1', ay); ln.setAttribute('x2', ex); ln.setAttribute('y2', ey);
+    c.setAttribute('cx', ax); c.setAttribute('cy', ay);
+  }
+
+  comp.render(dt);
+  if (!paused) raf = requestAnimationFrame(frame); else raf = 0;
+}
+
+// räkna upp stegen i början
+const t0 = performance.now();
+(function count() { const k = Math.min(1, (performance.now() - t0) / 1800); $('#hs').textContent = D.steps < 0 ? '–' : fmt(Math.round(D.steps * ease(k))); if (k < 1) requestAnimationFrame(count); })();
+
+let paused = false, raf = 0, dialImg = null;
+render();
+window.MK = {
+  set(o) { Object.assign(D, o); render(); },
+  dial(url, name) { if (name) D.dialName = name; if (!url) { dialImg = null; lastFace = -1; render(); return; } const im = new Image(); im.onload = () => { dialImg = im; lastFace = -1; }; im.src = url; render(); },
+  pause(b) { paused = b; if (!b && !raf) { clock.getDelta(); raf = requestAnimationFrame(frame); } },
+  back() { if (view === 'home') return false; go('home'); return true; }
+};
+if (APP) { $('#demo').remove(); try { Hem.ready(); } catch {} }
+document.fonts.ready.then(() => {
+  raf = requestAnimationFrame(frame);
+  setTimeout(() => $('#load').classList.add('gone'), 300);
+});
+}
+</script>
+</body>
+</html>

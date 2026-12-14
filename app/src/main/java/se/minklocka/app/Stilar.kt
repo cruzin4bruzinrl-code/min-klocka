@@ -57,7 +57,7 @@ enum class Stil(val title: String, val blurb: String) {
     TIDNING("Tidning", "Som en morgontidning. Siffrorna berättas i meningar och tabeller, timmarna rangordnas."),
     BENTO("Bento", "Rutor som fylls som ett glas, värmekarta för dygnet och veckan, EKG-linje som löper."),
     BRUTAL("Brutal", "Ett block per tusen steg som slås in ett i taget, kvitto över timmarna, tjocka staplar."),
-    NORRSKEN("Norrsken", "Ett klot som växer med stegen, ringar som sprids i pulsens takt, veckan som stjärnbild."),
+    NORRSKEN("Norrsken", "Klockan i 3D som svävar i rymden. Tryck på det som svävar runt den så flyger kameran dit."),
     PRICK("Prickmatris", "Allt ritat med lysande prickar som tänds en i taget. Svep mellan sidorna i Hälsa."),
     TERMINAL("Terminal", "Som en kommandorad. Text som skrivs fram, staplar av tecken, kommandon du trycker på."),
     LCD("LCD", "Som en klassisk digitalklocka. Sjusegmentssiffror, segmentstaplar och fysiska knappar med lampa."),
@@ -179,7 +179,7 @@ fun StilBackdrop(stil: Stil) {
 }
 
 @Composable
-fun StilHome(stil: Stil, a: Acts) = if (stil in SEX) Home6(stil, a) else when (stil) {
+fun StilHome(stil: Stil, a: Acts) = if (stil == Stil.NORRSKEN) ImmersiveHome(a) else if (stil in SEX) Home6(stil, a) else when (stil) {
     Stil.MATERIAL -> M3Home(a)
     Stil.COCKPIT -> CockpitHome(a)
     Stil.TIDNING -> TidningHome2(a)

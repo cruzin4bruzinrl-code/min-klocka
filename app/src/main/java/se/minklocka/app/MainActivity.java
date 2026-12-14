@@ -273,6 +273,7 @@ public class MainActivity extends androidx.activity.ComponentActivity implements
         // Stilväljaren stängs först
         if (WatchState.closePicker()) return;
         if (WatchState.closeGuide()) return;
+        if (Immersiv.back()) return;
         // En fråga från sidan besvaras med Avbryt
         if (se.minklocka.app.AskData.back(c -> { js(c); return kotlin.Unit.INSTANCE; })) return;
         // Är ett verktyg öppet stänger tillbaka det. Annars läggs appen i bakgrunden; kontakten med klockan fortsätter.

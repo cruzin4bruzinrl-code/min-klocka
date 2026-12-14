@@ -225,7 +225,7 @@ private fun App(wv: WebView, js: (String) -> Unit) {
             if (!WatchState.webOverlay) Box(slotMod) {
                 AnimatedContent(targetState = tab, transitionSpec = { stilTransition(stil, initialState, targetState) }, label = "flik") { t ->
                     when (t) {
-                        0 -> Box(Modifier.fillMaxSize()) { StilBackdrop(stil); StilHome(stil, acts) }
+                        0 -> Box(Modifier.fillMaxSize()) { if (stil != Stil.NORRSKEN) StilBackdrop(stil); StilHome(stil, acts) }
                         1 -> Box(Modifier.fillMaxSize()) { StilBackdrop(stil); StilHealth(stil, acts) }
                         2 -> DialsScreen(stil, js)
                         else -> Spacer(Modifier.fillMaxSize())
