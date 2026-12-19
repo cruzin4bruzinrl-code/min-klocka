@@ -25,25 +25,25 @@ const G={   // små bilder, 24x24, ritade med linjer
 const svg=(k,cls)=>'<svg class="'+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(G[k]||G.watch)+'</svg>';
 // dir: 'ut' = telefonen skickar till klockan, 'in' = klockan till telefonen, 'båda'
 const TOOLS=[
-  {k:'note',cat:'show',a:'txtNote',t:'Lapp på handleden',d:'Din lista som urtavla, med påminnelser',g:'note',m:'float',dir:'ut',
+  {k:'note',cat:'write',a:'txtNote',t:'Lapp på handleden',d:'Din lista som urtavla, med påminnelser',g:'note',m:'float',dir:'ut',
    s:['Skriv en sak per rad','Tryck ⏰ vid en rad om du vill bli påmind','Tryck Uppdatera lappen och skicka']},
-  {k:'msg',cat:'show',a:'txtMsg',t:'Meddelande',d:'En rad text som avisering på klockan',g:'bubble',m:'bob',dir:'ut',
+  {k:'msg',cat:'write',a:'txtMsg',t:'Meddelande',d:'En rad text som avisering på klockan',g:'bubble',m:'bob',dir:'ut',
    s:['Skriv ett kort meddelande','Tryck Skicka','Klockan vibrerar och visar det']},
-  {k:'today',cat:'show',a:'btnToday',t:'Dagens urtavla',d:'Veckodag, datum, vecka och solens tider',g:'cal',m:'flip',dir:'ut',
+  {k:'today',cat:'info',a:'btnToday',t:'Dagens urtavla',d:'Veckodag, datum, vecka och solens tider',g:'cal',m:'flip',dir:'ut',
    s:['Skriv gärna något att räkna ner till','Tryck Skapa dagens urtavla','Skicka den till klockan']},
-  {k:'weather',cat:'show',a:'txtOrt',t:'Väder',d:'Dagens väder till klockan, utan Triacle',g:'sun',m:'spin',dir:'ut',exp:1,
+  {k:'weather',cat:'info',a:'txtOrt',t:'Väder',d:'Dagens väder till klockan, utan Triacle',g:'sun',m:'spin',dir:'ut',exp:1,
    s:['Skriv din ort, eller låt fältet vara tomt','Tryck Hämta','Väderurtavlor visar det nya vädret']},
-  {k:'qr',cat:'show',a:'txtQR',t:'QR-kod',d:'Länk eller kortnummer som kod på klockan',g:'qr',m:'pop',dir:'ut',exp:1,
+  {k:'qr',cat:'write',a:'txtQR',t:'QR-kod',d:'Länk eller kortnummer som kod på klockan',g:'qr',m:'pop',dir:'ut',exp:1,
    s:['Skriv texten eller länken','Tryck Skapa','Skicka urtavlan och visa klockan för läsaren']},
-  {k:'builtin',cat:'show',a:'segBuiltin',t:'Klockans egna urtavlor',d:'Byt tillbaka till en inbyggd urtavla',g:'watch',m:'wiggle',dir:'ut',
+  {k:'builtin',cat:'info',a:'segBuiltin',t:'Klockans egna urtavlor',d:'Byt tillbaka till en inbyggd urtavla',g:'watch',m:'wiggle',dir:'ut',
    s:['Tryck på en siffra 1–5','Klockan byter direkt']},
   {k:'notif',cat:'phone',a:'grpNotif',t:'Aviseringar och sms',d:'Telefonens aviseringar på klockan, svara på sms',g:'bell',m:'ring',dir:'båda',
    s:['Ge appen lov att läsa aviseringar','Ge lov för sms om du vill svara från klockan','Svara med klockans färdiga svar']},
   {k:'smart',cat:'phone',a:'grpSmart',t:'Smarta funktioner',d:'Klockans knappar styr telefonen, tysta timmar, koder och batteri',g:'spark',m:'twinkle',dir:'båda',exp:1,
    s:['Välj vad kamerans avtryckare och Hitta telefon ska göra','Ställ in tysta timmar och viktiga personer','Allt sköts av appen, även när den är stängd']},
-  {k:'measure',cat:'phone',a:'segAuto',t:'Tänd skärm vid mätning',d:'Skärmen släcks inte medan pulsen mäts',g:'heart',m:'beat',dir:'båda',
+  {k:'measure',cat:'screen',a:'segAuto',t:'Tänd skärm vid mätning',d:'Skärmen släcks inte medan pulsen mäts',g:'heart',m:'beat',dir:'båda',
    s:['Slå på','Välj hur länge resultatet ska stå kvar','Mät puls på klockan som vanligt']},
-  {k:'wrist',cat:'phone',a:'segWrist',t:'Lyft för att tända',d:'Skärmen tänds när du lyfter armen',g:'wrist',m:'wiggle',dir:'ut',
+  {k:'wrist',cat:'screen',a:'segWrist',t:'Lyft för att tända',d:'Skärmen tänds när du lyfter armen',g:'wrist',m:'wiggle',dir:'ut',
    s:['På: lyft armen så tänds skärmen','Av: färre tändningar av misstag']},
   {k:'goal',cat:'fit',a:'numGoal',t:'Stegmål',d:'Målet som klockan räknar mot',g:'steps',m:'walk',dir:'ut',exp:1,
    s:['Skriv ditt mål','Tryck Skicka']},
@@ -54,7 +54,14 @@ const TOOLS=[
   {k:'ai',cat:'make',a:'grpAI',t:'Skapa med AI',d:'Beskriv en bild, få en urtavla',g:'spark',m:'twinkle',dir:'ut',exp:1,
    s:['Beskriv bilden','Välj stil och var värdena ska stå','Tryck Skapa bilden, eller välj en färdig bild']}
 ];
-const CATS=[['show','Visa på klockan','Saker du skickar till klockans skärm'],['phone','Telefon och klocka','Det som telefonen sköter åt klockan'],['fit','Träning','För passet och stegen'],['make','Skapa','Egna urtavlor']];
+// Grupperna: färg, vart det går, och en bild. Varje grupp har sin egen färg så att man ser direkt vad som hör ihop.
+const CATS=[
+  ['write','Skriv till klockan','Text och listor som syns på klockans skärm','#ffc857','Telefon → klocka','note'],
+  ['info','Urtavlor med info','Datum, väder och klockans egna urtavlor','#5aa9ff','Telefon → klocka','cal'],
+  ['screen','Klockans skärm','När skärmen tänds och hur länge den lyser','#b48cff','Inställning i klockan','bright'],
+  ['phone','Telefonen hjälper klockan','Aviseringar, sms och knappar. Sköts även när appen är stängd','#1de9b6','Klocka ↔ telefon','bell'],
+  ['fit','Träning','Mål, signaler och dagens pass','#ff6b9a','Telefon → klocka','dumb'],
+  ['make','Skapa egna urtavlor','Med AI eller i redigeraren','#ff8a3c','Skapa','spark']];
 window.TOOLS_UI=TOOLS;
 // Bilden överst i ett verktyg: telefonen, en rörelse mellan dem, och klockan som visar resultatet
 function scene(t){
@@ -77,21 +84,23 @@ function build(){
   while(view.firstChild)store.appendChild(view.firstChild);
   view.appendChild(quick);view.appendChild(grid);view.appendChild(store);
   let n=0;
-  CATS.forEach(([c,h,sub])=>{
-    const sec=document.createElement('div');sec.className='tcat';sec.innerHTML='<h3>'+h+'</h3><p>'+sub+'</p>';
-    const wrap=document.createElement('div');wrap.className='tcards';
+  CATS.forEach(([c,h,sub,col,dir,ic])=>{
+    const sec=document.createElement('div');sec.className='tsec';sec.style.setProperty('--c',col);
+    sec.innerHTML='<div class="tsh"><span class="tsi">'+svg(ic)+'</span><span class="tst"><h3>'+h+'</h3><p>'+sub+'</p></span><i class="tdir">'+dir+'</i></div>';
+    const wrap=document.createElement('div');wrap.className='ttiles';
     TOOLS.filter(t=>t.cat===c).forEach(t=>{
       const el=$(t.a);if(!el){return;}
       t.node=el.classList.contains('group')||el.classList.contains('block')?el:el.closest('.block');
-      const card=document.createElement('button');card.className='tcard glass';card.dataset.tool=t.k;card.style.animationDelay=(n++*45)+'ms';
-      card.innerHTML='<span class="ti m-'+t.m+'">'+svg(t.g)+'</span><span class="tt"><b>'+t.t+(t.exp?' <i class="tg">ny</i>':'')+'</b><small>'+t.d+'</small></span><span class="chev">›</span>';
+      const card=document.createElement('button');card.className='ttile glass'+(t.k==='note'?' wide':'');card.dataset.tool=t.k;card.style.animationDelay=(n++*40)+'ms';
+      card.innerHTML='<span class="ti m-'+t.m+'">'+svg(t.g)+'</span><span class="tt"><b>'+t.t+(t.exp?' <i class="tg">ny</i>':'')+'</b><small>'+t.d+'</small></span>'+(t.k==='note'?'<span class="tnote" id="tNotePrev"></span>':'');
       card.onclick=()=>{bounce(card);setTimeout(()=>openTool(t.k),120);};
       t.card=card;wrap.appendChild(card);});
     if(c==='make'){   // egen urtavla i redigeraren
-      const card=document.createElement('button');card.className='tcard glass';card.dataset.tool='own';card.style.animationDelay=(n++*45)+'ms';
-      card.innerHTML='<span class="ti m-wiggle">'+svg('watch')+'</span><span class="tt"><b>Skapa egen urtavla</b><small>Bakgrund, foto, siffror och visare som du vill</small></span><span class="chev">›</span>';
+      const card=document.createElement('button');card.className='ttile glass';card.dataset.tool='own';card.style.animationDelay=(n++*40)+'ms';
+      card.innerHTML='<span class="ti m-wiggle">'+svg('watch')+'</span><span class="tt"><b>Egen urtavla</b><small>Bakgrund, foto, siffror och visare</small></span>';
       card.onclick=()=>{bounce(card);setTimeout(()=>{showTab('dials');const t=document.querySelector('#dialGrid [data-new]');if(t)t.click();},120);};wrap.appendChild(card);}
     sec.appendChild(wrap);grid.appendChild(sec);});
+  notePrev();$('txtNote').addEventListener('input',notePrev);setInterval(notePrev,4000);
   // passet syns bara när IronSplit har ett
   const pass=TOOLS.find(t=>t.k==='pass');if(pass&&pass.card){const sync=()=>{pass.card.hidden=$('blkPass').hidden;};sync();new MutationObserver(sync).observe($('blkPass'),{attributes:true});}
   // bladet
@@ -100,6 +109,9 @@ function build(){
   sh.querySelector('.tsh-bg').onclick=closeTool;sh.querySelector('.tsh-x').onclick=closeTool;
   window.addEventListener('popstate',()=>{if(open)closeTool(true);});
 }
+function notePrev(){const b=$('tNotePrev');if(!b)return;const L=$('txtNote').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const nr=(typeof REM!=='undefined'?REM:[]).filter(r=>r.at>Date.now()).length;
+  b.innerHTML=L.length?L.slice(0,3).map(x=>'<i>'+x.replace(/[<&]/g,c=>c==='<'?'&lt;':'&amp;')+'</i>').join('')+'<em>'+L.length+(L.length===1?' rad':' rader')+(nr?' · '+nr+' påminnelse'+(nr>1?'r':''):'')+'</em>':'<em>Tom lapp. Tryck för att skriva</em>';}
 function bounce(el){el.classList.remove('boing');void el.offsetWidth;el.classList.add('boing');}
 function openTool(k){
   const t=TOOLS.find(x=>x.k===k);if(!t||!t.node)return;if(open)closeTool(true);
@@ -189,22 +201,41 @@ function connArt(){const on=typeof connected!=='undefined'&&connected;
 function doneArt(){return '<svg viewBox="0 0 220 140" class="ta conf">'+Array.from({length:18},(_,k)=>{const x=20+(k*37)%180,c=['var(--a1)','var(--a2)','#ffc857','#3ee6a0'][k%4];return '<rect class="cf" style="animation-delay:'+(k*.07)+'s;fill:'+c+';stroke:none" x="'+x+'" y="10" width="7" height="12" rx="2" transform="rotate('+(k*23%60-30)+' '+x+' 16)"/>';}).join('')+
   '<circle class="okc big" cx="110" cy="74" r="30"/><path class="okm big" d="M95 74l10 10 20-22"/></svg>';}
 window.startTour=()=>tour(true);
-// hjälp i Mer-fliken
+// Mer-fliken: fyra tydliga delar. Utseende, Appen, Hjälp och Felsökning (loggen hopfälld längst ner).
+function moreSec(id,h,sub,col,ic){const d=document.createElement('div');d.className='tsec msec';d.id=id;d.style.setProperty('--c',col);
+  d.innerHTML='<div class="tsh"><span class="tsi">'+svg(ic)+'</span><span class="tst"><h3>'+h+'</h3><p>'+sub+'</p></span></div><div class="group glass mgrp"></div>';return d;}
 function helpCard(){
-  const v=$('view-log');if(!v||$('helpCard'))return;const c=document.createElement('div');c.id='helpCard';c.className='group glass';
-  c.innerHTML='<button class="row" id="btnTour"><span class="ic">'+svg('spark')+'</span><span class="tx">Kom igång-guiden<small>Ge lov, anslut klockan, välj urtavla och tema</small></span></button>'+
-    '<div class="block"><span class="lab">Bra att veta<small>Etiketten <i class="tg">ny</i> betyder att funktionen inte är provad på din klocka än. Loggen här under visar vad appen och klockan säger till varandra, och är till hjälp om något krånglar.</small></span></div>';
-  v.insertBefore(c,v.firstChild);$('btnTour').onclick=()=>tour(true);
-  // teman
-  const th=document.createElement('div');th.className='group glass';th.id='themeCard';
-  th.innerHTML='<div class="block" style="border-top:0"><span class="lab">Tema<small>Välj färger för appen. Urtavlans färger följer den urtavla du valt</small></span><div class="themes">'+
-    THEMES.map(t=>'<button data-th="'+t[0]+'"><span class="sw"><i style="background:'+t[2]+'"></i><i style="background:'+t[3]+'"></i><i style="background:'+t[4]+'"></i></span>'+t[1]+'</button>').join('')+'</div></div>';
-  v.insertBefore(th,c.nextSibling);
-  // I appen finns bara en stilväljare, den i Android. Här blir det en knapp till den.
-  if(window.MinKlockaNative&&MinKlockaNative.openStil){th.innerHTML='<div class="block" style="border-top:0"><span class="lab">Stil<small>Hela appen byter uppställning, meny, färger och rörelser</small></span><button class="btn" id="btnNatStil" style="margin-top:10px;width:100%">Välj stil</button></div>';
-    $('btnNatStil').onclick=()=>MinKlockaNative.openStil();return;}
-  th.querySelector('.themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;setTheme(b.dataset.th);};
-  markTheme();
+  const v=$('view-log');if(!v||$('helpCard'))return;
+  const anchor=v.querySelector(':scope>.duo2');   // loggens knappar: allt nytt läggs före dem
+  const put=el=>v.insertBefore(el,anchor);
+  // Utseende
+  const look=moreSec('secLook','Utseende','Stil på hela appen','#b48cff','spark');put(look);
+  const th=look.querySelector('.mgrp');th.id='themeCard';
+  if(window.MinKlockaNative&&MinKlockaNative.openStil){
+    th.innerHTML='<button class="row" id="btnNatStil"><span class="ic">'+svg('spark')+'</span><span class="tx">Välj stil<small>Uppställning, meny, färger och rörelser byts i hela appen</small></span><span class="chev">›</span></button>';
+    $('btnNatStil').onclick=()=>MinKlockaNative.openStil();
+  } else {
+    th.innerHTML='<div class="block" style="border-top:0"><span class="lab">Tema<small>Välj färger för appen. Urtavlans färger följer den urtavla du valt</small></span><div class="themes">'+
+      THEMES.map(t=>'<button data-th="'+t[0]+'"><span class="sw"><i style="background:'+t[2]+'"></i><i style="background:'+t[3]+'"></i><i style="background:'+t[4]+'"></i></span>'+t[1]+'</button>').join('')+'</div></div>';
+    th.querySelector('.themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;setTheme(b.dataset.th);};markTheme();
+  }
+  // Appen
+  const app=moreSec('secApp','Appen','Version och uppdateringar','#5aa9ff','watch');put(app);
+  app.querySelector('.mgrp').innerHTML='<div class="row"><span class="ic">'+svg('watch')+'</span><span class="tx">Version<small id="mVer">–</small></span></div>'+
+    '<button class="row" id="mUpd"><span class="ic">'+svg('spark')+'</span><span class="tx">Sök ny version<small>Hämtar och installerar den senaste appen</small></span><span class="chev">›</span></button>';
+  const ver=()=>{const t=$('stVer');if(t&&$('mVer'))$('mVer').textContent=t.textContent;};ver();setInterval(ver,2000);
+  $('mUpd').onclick=()=>{const b=$('btnUpd');if(b)b.click();toast('Letar efter ny version…');};
+  // Hjälp
+  const help=moreSec('helpCard','Hjälp','Kom igång och små förklaringar','#1de9b6','bubble');put(help);
+  help.querySelector('.mgrp').innerHTML='<button class="row" id="btnTour"><span class="ic">'+svg('spark')+'</span><span class="tx">Kom igång-guiden<small>Ge lov, anslut klockan, välj urtavla och stil</small></span><span class="chev">›</span></button>'+
+    '<details class="row mdet"><summary><span class="ic">'+svg('bubble')+'</span><span class="tx">Vad betyder <i class="tg">ny</i>?<small>Tryck för att läsa</small></span><span class="chev">›</span></summary><p>Etiketten <i class="tg">ny</i> betyder att funktionen inte är provad på din klocka än. Säg till om något inte fungerar.</p></details>';
+  $('btnTour').onclick=()=>tour(true);
+  // Felsökning: loggen fälls ihop så att den inte tar över sidan
+  const dbg=moreSec('secLog','Felsökning','Vad appen och klockan säger till varandra','#ff8a3c','find');put(dbg);
+  const det=document.createElement('details');det.className='mlog';det.innerHTML='<summary class="row"><span class="ic">'+svg('note')+'</span><span class="tx">Visa loggen<small>Bra att kopiera om något krånglar</small></span><span class="chev">›</span></summary>';
+  dbg.querySelector('.mgrp').appendChild(det);
+  const logBox=v.querySelector('#log')?v.querySelector('#log').closest('.group'):null;
+  if(anchor)det.appendChild(anchor);if(logBox)det.appendChild(logBox);
 }
 const THEMES=[['gemini','Gemini','#131314','#4285f4','#d96570'],['nextgen','Next Gen','#05060c','#2a1f6b','#2ee6ff'],['instrument','Instrument','#e9e6df','#111111','#ff5a1f'],['prick','Prickmatris','#000000','#1a1a1a','#e8202a'],['tidning','Tidning','#f3efe6','#e8e0cf','#8a1c1c'],['brutal','Brutal','#fff36b','#ff4fd2','#4dd2ff'],['atelje','Ateljé','#0b0806','#3a2c1c','#c9a96a'],['panel','Kontrollpanel','#020b10','#0f3b45','#2ef2ff'],['lera','Lera','#ebe4fb','#f6f1ff','#6b4fe0'],['bento','Bento','#0b0d12','#1f8a5b','#ff8a3c'],['m3ljus','Material ljus','#fdf8fd','#e9ddff','#65558f'],['m3mork','Material mörk','#0f1511','#005229','#86d79e'],['m3expr','Material Expressive','#fff8f6','#ffdbd1','#a63b1f'],['m3pixel','Material Pixel','#131314','#0842a0','#a8c7fa'],['flytglas','Flytande glas','#0b1030','#ff4fa3','#7aa2ff'],['cockpit','Cockpit','#03090d','#0f3b45','#2ef2ff'],['relief','Mjuk relief','#e4e8ee','#d6dce6','#5b8def'],['norrsken','Norrsken','#050814','#1de9b6','#7c4dff'],['ljus','Ljus','#fdf7ff','#eaddff','#6750a4'],['mint','Mint','#f3fbf6','#c3eed6','#1b7f55'],['persika','Persika','#fff8f4','#ffdbcc','#b5532f'],['hav','Hav','#f4f9fd','#cfe5ff','#0b6aa2'],['mork','Mörk','#0f1513','#1f4d36','#7fd8a6'],['urtavla','Urtavlans färger','#07080c','#ff5aa0','#3ba0ff']];
 function markTheme(){const t=document.documentElement.dataset.theme;document.querySelectorAll('.themes button').forEach(b=>b.classList.toggle('on',b.dataset.th===t));
@@ -220,6 +251,40 @@ function dialsHint(){
   h.querySelector('.hint-x').onclick=()=>{lsSet('minklocka.tips.urtavlor',true);h.classList.add('out');setTimeout(()=>h.remove(),300);};
   v.insertBefore(h,v.firstChild);
 }
+(function css(){const st=document.createElement('style');st.textContent=`
+.tsec{margin-top:24px;--c:var(--a1)}
+.tsh{display:flex;align-items:center;gap:12px;margin:0 2px 12px}
+.tsi{flex:none;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);box-shadow:0 0 22px color-mix(in srgb,var(--c) 25%,transparent)}
+.tsi svg{width:22px;height:22px}
+.tst{flex:1;min-width:0}.tst h3{margin:0;font-size:19px;letter-spacing:-.01em}.tst p{margin:2px 0 0;color:var(--dim);font-size:12.5px;line-height:1.35}
+.tdir{flex:none;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:5px 9px;border-radius:99px;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);white-space:nowrap}
+.ttiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ttile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:128px;padding:15px 14px 14px;border-radius:var(--r,22px);text-align:left;overflow:hidden;opacity:0;animation:cardIn .55s var(--spring) forwards;border-top:2px solid color-mix(in srgb,var(--c) 55%,transparent)!important}
+.ttile[hidden]{display:none}
+.ttile::after{content:'';position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--c) 30%,transparent),transparent 70%);pointer-events:none}
+.ttile .ti{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 24%,transparent);color:var(--c)}
+.ttile .ti svg{width:24px;height:24px}
+.ttile .tt b{display:block;font-size:15px;line-height:1.25}.ttile .tt small{display:block;color:var(--dim);font-size:12px;line-height:1.35;margin-top:3px}
+.ttile:active{transform:scale(.97)}
+.ttile.wide{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;min-height:0}
+.ttile.wide .tt{flex:1;min-width:0}
+.tnote{flex-basis:100%;display:grid;gap:5px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,transparent);border-left:3px solid var(--c)}
+.tnote i{font-style:normal;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tnote em{font-style:normal;font-size:11.5px;color:var(--dim);margin-top:2px}
+.msec .group{margin-top:0}
+.row .chev{margin-left:auto;font-size:22px;color:var(--dim)}
+.mdet,.mlog{display:block;padding:0}
+.mdet summary,.mlog>summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer}
+.mdet summary{padding:15px 16px}.mdet summary::-webkit-details-marker,.mlog>summary::-webkit-details-marker{display:none}
+.mdet[open] .chev,.mlog[open] .chev{transform:rotate(90deg)}.chev{transition:transform .3s var(--spring)}
+.mdet p{margin:0;padding:0 16px 16px 62px;color:var(--dim);font-size:13.5px}
+.mlog>.duo2{margin:4px 14px 0!important}.mlog>.group{margin:10px 14px 14px;background:color-mix(in srgb,var(--ov) 5%,transparent)}
+.mlog #log{max-height:46vh;overflow:auto}
+.msec .row .ic{background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
+.mdet summary::after,.mlog>summary::after{display:none}
+.mlog>summary{border-top:0;padding:15px 16px}
+.msec .mgrp>.row:first-child,.msec .mgrp>details:first-child>summary{border-top:0}
+`;document.head.appendChild(st);})();
 build();helpCard();dialsHint();
 const tb=document.querySelector('#tabs [data-v="log"]');if(tb)tb.lastChild.textContent='Mer';
 setTimeout(()=>tour(false),900);

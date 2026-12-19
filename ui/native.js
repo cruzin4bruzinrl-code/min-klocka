@@ -135,3 +135,20 @@
   if(document.readyState!=='loading')put();else document.addEventListener('DOMContentLoaded',put);
   [400,1200,3000].forEach(ms=>setTimeout(put,ms));setInterval(put,60000);
 })();
+
+// Lappen: Klocka-skärmen (3D) visar och ändrar samma lapp som Verktyg. Android skickar ändringarna hit.
+(function(){
+  const N=window.MinKlockaNative;if(!N||!N.putNote)return;
+  let last='';
+  const state=()=>JSON.stringify({text:$('txtNote').value,rem:REM.filter(r=>r.at>Date.now()-3600e3),show:remShow});
+  const push=()=>{try{const s=state();if(s!==last){last=s;N.putNote(s);}}catch(e){}};
+  setTimeout(push,800);setInterval(push,1500);
+  window.nativeNoteSet=function(o,send){try{
+    $('txtNote').value=String(o.text||'').slice(0,800);
+    try{localStorage.setItem(NOTELS,$('txtNote').value);}catch(e){}
+    if(Array.isArray(o.rem))REM=o.rem.filter(r=>r&&typeof r.t==='string'&&+r.at>0).map(r=>({t:r.t,at:+r.at}));
+    remSync(false);remRender();push();
+    if(typeof notePrev==='function')notePrev();
+    if(send)$('btnNote').click();
+  }catch(e){log('Lappen från Klocka gick inte att spara: '+e.message);}};
+})();
