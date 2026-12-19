@@ -82,6 +82,11 @@ object WatchState {
     }
 
     @JvmStatic fun putBattery(p: Int) { battery = p }
+    /** Lappen som JSON från webbsidan ({text, rem}). Klocka-skärmen i 3D läser och ändrar den. */
+    @JvmStatic @Volatile var noteJson: String = ""
+    @JvmStatic fun putNote(json: String) { if (json == noteJson) return; noteJson = json; Immersiv.pushNote() }
+    /** Kör kod i webbsidan (sätts av appen). */
+    var webJs: ((String) -> Unit)? = null
 
     var picking by mutableStateOf(false)
     var touring by mutableStateOf(false)
@@ -147,7 +152,7 @@ private fun App(wv: WebView, js: (String) -> Unit) {
     }
     LaunchedEffect(WatchState.reqTab) { val r = WatchState.reqTab; if (r in 0..4) { tab = r; WatchState.reqTab = -1 } }
     LaunchedEffect(WatchState.reqStil) { val r = WatchState.reqStil ?: return@LaunchedEffect; Stil.entries.firstOrNull { it.name == r }?.let { stil = it }; WatchState.reqStil = null }
-    SideEffect { WatchState.tab = tab }
+    SideEffect { WatchState.tab = tab; WatchState.webJs = js }
     LaunchedEffect(Unit) {
         WatchState.tourDone = { prefs.edit().putBoolean("genomgang6", true).apply() }
         if (!prefs.getBoolean("genomgang6", false)) { delay(1200); WatchState.touring = true }

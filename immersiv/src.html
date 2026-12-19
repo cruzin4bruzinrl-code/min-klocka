@@ -108,7 +108,61 @@ body.away #back{opacity:1;pointer-events:auto}
   <p id="fdesc">Långsamt norrsken bakom stora siffror.</p>
   <div class="row"><button class="btn" id="prev" aria-label="Föregående">←</button><button class="btn go" id="use">Använd på klockan</button><button class="btn" id="next" aria-label="Nästa">→</button></div>
 </section>
-<div id="toast" class="pill"><span class="dot"></span>Skickad till klockan</div>
+<style>
+#lappBtn{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 56px);translate:-50% 0;display:flex;align-items:center;gap:10px;padding:8px 18px 8px 8px;border-radius:99px;background:linear-gradient(160deg,rgba(255,216,74,.24),rgba(255,216,74,.06));border:1px solid rgba(255,216,74,.45);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);font-weight:700;font-size:14px;color:#fff3c4;box-shadow:0 0 34px rgba(255,200,60,.2);transition:opacity .5s,scale .2s;white-space:nowrap;max-width:calc(100vw - 40px);animation:lIn .9s .6s both cubic-bezier(.2,.8,.2,1)}
+@keyframes lIn{from{opacity:0;translate:-50% 20px}}
+#lappBtn:active{scale:.94}
+#lappBtn .ico{flex:none;width:34px;height:34px;border-radius:50%;background:#ffd84a;color:#2a1f00;display:grid;place-items:center;font-size:20px;font-weight:800;line-height:1}
+#lappBtn small{font-weight:600;color:rgba(255,243,196,.72);overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+body.away #lappBtn{opacity:0;pointer-events:none}
+#hint{bottom:calc(env(safe-area-inset-bottom) + 14px)}
+.lv{padding-top:70px;max-height:66vh;display:flex;flex-direction:column}
+.lv .k{color:#ffd84a}
+#lrows{flex:1;min-height:0;overflow:auto;touch-action:pan-y;margin:10px -4px 0;padding:0 4px;-webkit-mask:linear-gradient(#000 85%,transparent)}
+.lr{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);transition:opacity .35s,transform .35s}
+.lr.done{opacity:0;transform:translateX(40px)}
+.lr.done .lt{text-decoration:line-through}
+.lc{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,216,74,.7);display:grid;place-items:center;color:transparent;font-size:15px;font-weight:800}
+.lr.done .lc{background:#ffd84a;color:#2a1f00}
+.lt{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:500 19px Manrope,sans-serif;padding:8px 0;outline:none}
+.lt:focus{border-bottom:1px solid #ffd84a}
+.lb{flex:none;padding:7px 11px;border-radius:99px;background:var(--glass);border:1px solid var(--edge);font-size:13px;font-weight:700;white-space:nowrap}
+.lb.on{background:rgba(255,216,74,.18);border-color:rgba(255,216,74,.55);color:#ffe58a}
+.lempty{color:var(--dim);margin:14px 0}
+.ladd{display:flex;gap:10px;margin-top:12px}
+.ladd input{flex:1;min-width:0;height:52px;border-radius:99px;padding:0 20px;background:rgba(255,255,255,.08);border:1px solid var(--edge);color:var(--ink);font:500 16px Manrope,sans-serif;outline:none}
+.ladd input:focus{border-color:#ffd84a;box-shadow:0 0 0 3px rgba(255,216,74,.18)}
+.ladd button{flex:none;width:52px;height:52px;border-radius:50%;background:#ffd84a;color:#2a1f00;font-size:28px;font-weight:700;line-height:1}
+.lv .btn.go{background:linear-gradient(120deg,#ffd84a,#ff9f43);color:#2a1700;box-shadow:0 0 30px rgba(255,190,60,.35)}
+.lst{font-size:12px!important;color:var(--dim)!important;margin-top:10px!important}
+#v-lapp input{user-select:text;-webkit-user-select:text;touch-action:auto}
+.lrem{position:fixed;inset:0;display:flex;align-items:flex-end;background:rgba(2,4,10,.55);opacity:0;pointer-events:none;transition:opacity .3s;z-index:5}
+.lrem.on{opacity:1;pointer-events:auto}
+.lrem-card{width:100%;padding:22px 22px calc(env(safe-area-inset-bottom) + 24px);border-radius:28px 28px 0 0;background:rgba(14,18,32,.96);border-top:1px solid var(--edge);transform:translateY(40px);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.lrem.on .lrem-card{transform:none}
+.lrem-card .k{font-size:12px;font-weight:700;letter-spacing:.1em;color:#ffd84a}
+.lrem-card b{display:block;font:400 24px "Space Grotesk";margin:6px 0 14px}
+.lchips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lchips button{height:54px;border-radius:18px;background:var(--glass);border:1px solid var(--edge);font-weight:700;font-size:15px}
+.lchips button:active{scale:.95}
+.lchips .wide{grid-column:1/-1}
+.lchips .off{color:#ff8fb0}
+</style>
+<button id="lappBtn" aria-label="Öppna lappen"><span class="ico">✎</span><span id="lappTxt">Lapp</span><small id="lappSub"></small></button>
+<section class="view lv" id="v-lapp" aria-label="Lappen">
+  <div class="k">LAPP PÅ HANDLEDEN</div>
+  <div id="lrows"></div>
+  <div class="ladd"><input id="lnew" placeholder="Skriv något nytt…" maxlength="36" enterkeyhint="enter" autocomplete="off"><button id="ladd" aria-label="Lägg till">+</button></div>
+  <div class="row"><button class="btn go" id="lsend">Skicka lappen till klockan</button></div>
+  <p class="lst" id="lst">Sparas av sig själv. Tryck ⏰ för att bli påmind på klockan.</p>
+</section>
+<div class="lrem" id="lrem"><div class="lrem-card" role="dialog" aria-label="Påminnelse">
+  <div class="k">PÅMINN MIG</div><b id="lremT"></b>
+  <div class="lchips"><button data-r="15">Om 15 min</button><button data-r="60">Om 1 timme</button><button data-r="kvall">Ikväll 20:00</button><button data-r="morgon">Imorgon 08:00</button>
+  <button data-r="egen" class="wide">Välj dag och tid…</button><button data-r="ingen" class="wide off">Ingen påminnelse</button></div>
+  <input type="datetime-local" id="lremPick" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">
+</div></div>
+<div id="toast" class="pill"><span class="dot"></span><span id="toastT">Skickad till klockan</span></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 <script type="module">
@@ -366,18 +420,20 @@ const V = {
   puls:   { p: [-1.4, .4, 5.2], l: [.4, 0, .6], wr: [0, .55, 0], wp: [0, .6, -.8] },
   steg:   { p: [3.4, 1.4, 6.6], l: [0, -.6, -.6], wr: [-.2, -.5, 0], wp: [0, 1.5, -.5] },
   batt:   { p: [.6, .2, 5.6], l: [1, 0, 0], wr: [0, -.45, 0], wp: [-.4, .1, 0] },
-  tavlor: { p: [0, .2, 7.4], l: [0, -.2, 0], wr: [.1, 0, 0], wp: [0, 1.55, -1.2] }
+  tavlor: { p: [0, .2, 7.4], l: [0, -.2, 0], wr: [.1, 0, 0], wp: [0, 1.55, -1.2] },
+  lapp:   { p: [0, .2, 7.6], l: [0, -.3, 0], wr: [.08, -.12, 0], wp: [0, 2.15, -1.6] }
 };
 let view = 'home', tw = null;
 const camP = new THREE.Vector3(...V.home.p), camL = new THREE.Vector3(...V.home.l);
 const wRot = new THREE.Vector3(), wPos = new THREE.Vector3();
-const fade = { puls: 0, steg: 0, batt: 0, tavlor: 0 };
+const fade = { puls: 0, steg: 0, batt: 0, tavlor: 0, lapp: 0 };
 const ease = x => x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
 function go(v) {
   if (v === view) return;
   const s = V[v];
   tw = { t0: performance.now(), dur: reduce ? 1 : 1500, fp: camP.clone(), fl: camL.clone(), fr: wRot.clone(), fw: wPos.clone(), tp: new THREE.Vector3(...s.p), tl: new THREE.Vector3(...s.l), tr: new THREE.Vector3(...s.wr), tw2: new THREE.Vector3(...s.wp) };
   view = v;
+  if (v !== 'lapp' && document.activeElement && document.activeElement.blur) document.activeElement.blur();
   if (APP) try { Hem.away(v !== 'home'); } catch {}
   document.body.classList.toggle('away', v !== 'home');
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
@@ -397,7 +453,7 @@ $('#prev').addEventListener('click', () => step(-1));
 $('#next').addEventListener('click', () => step(1));
 $('#use').addEventListener('click', () => {
   face = pick; $('#hf').textContent = FACES[face].n; flash = 1;
-  const t = $('#toast'); t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1600);
+  toast('Skickad till klockan');
 });
 let flash = 0;
 
@@ -471,10 +527,11 @@ function frame() {
   // klockans skärm (30 bilder/s räcker)
   fr++;
   const shown = view === 'tavlor' ? pick : face;
-  if (dialImg && view !== 'tavlor') { if (lastFace !== -2) { sctx.save(); sctx.fillStyle = '#000'; sctx.fillRect(0, 0, SW, SH); sctx.beginPath(); sctx.roundRect(0, 0, SW, SH, SW * .17); sctx.clip(); const k = Math.max(SW / dialImg.width, SH / dialImg.height); sctx.drawImage(dialImg, (SW - dialImg.width * k) / 2, (SH - dialImg.height * k) / 2, dialImg.width * k, dialImg.height * k); sctx.restore(); stex.needsUpdate = true; lastFace = -2; } }
+  if (view === 'lapp') { if (lastFace !== -3 || fr % 20 === 0) { drawNote(sctx, SW, SH); stex.needsUpdate = true; lastFace = -3; } }
+  else if (dialImg && view !== 'tavlor') { if (lastFace !== -2) { sctx.save(); sctx.fillStyle = '#000'; sctx.fillRect(0, 0, SW, SH); sctx.beginPath(); sctx.roundRect(0, 0, SW, SH, SW * .17); sctx.clip(); const k = Math.max(SW / dialImg.width, SH / dialImg.height); sctx.drawImage(dialImg, (SW - dialImg.width * k) / 2, (SH - dialImg.height * k) / 2, dialImg.width * k, dialImg.height * k); sctx.restore(); stex.needsUpdate = true; lastFace = -2; } }
   else if (fr % 2 === 0 || shown !== lastFace) { drawFace(sctx, shown, t, SW, SH); stex.needsUpdate = true; lastFace = shown; }
   if (flash > 0) { flash = Math.max(0, flash - dt * 1.5); }
-  screen.material.color.setScalar(.85 + flash * 1.2);
+  screen.material.color.setScalar((view === 'lapp' ? .55 : .85) + flash * (view === 'lapp' ? .4 : 1.2));
 
   // galleri
   const gv = fade.tavlor;
@@ -525,7 +582,7 @@ function frame() {
     const hv = new THREE.Vector3(s[0] + Math.sin(t * .6 + s[1]) * .06 * fl, s[1] + Math.cos(t * .5 + s[0]) * .08 * fl, .6);
     const [hx, hy] = proj(hv);
     const el = holoEl[k], w = el.offsetWidth, hh = el.offsetHeight;
-    const x = Math.max(10, Math.min(innerWidth - w - 10, hx - w / 2)), y = Math.max(90, Math.min(innerHeight - hh - 70, hy - hh / 2));
+    const x = Math.max(10, Math.min(innerWidth - w - 10, hx - w / 2)), y = Math.max(90, Math.min(innerHeight - hh - 118, hy - hh / 2));
     el.style.transform = `translate(${x}px,${y}px)`;
     const ln = svg.querySelector('#l-' + k), c = svg.querySelector('#c-' + k);
     const ex = ax < x ? x : ax > x + w ? x + w : ax, ey = ay < y ? y : ay > y + hh ? y + hh : ay;
@@ -547,8 +604,94 @@ window.MK = {
   set(o) { Object.assign(D, o); render(); },
   dial(url, name) { if (name) D.dialName = name; if (!url) { dialImg = null; lastFace = -1; render(); return; } const im = new Image(); im.onload = () => { dialImg = im; lastFace = -1; }; im.src = url; render(); },
   pause(b) { paused = b; if (!b && !raf) { clock.getDelta(); raf = requestAnimationFrame(frame); } },
-  back() { if (view === 'home') return false; go('home'); return true; }
+  back() { if ($('#lrem').classList.contains('on')) { remClose(); return true; } if (view === 'home') return false; go('home'); return true; },
+  note(o) { if (!o || (document.activeElement && document.activeElement.closest && document.activeElement.closest('#v-lapp'))) return; NOTE = { text: String(o.text || ''), rem: Array.isArray(o.rem) ? o.rem : [] }; noteUI(); }
 };
+// ---------- lappen ----------
+// Samma lapp som under Verktyg. Ändringar sparas direkt, Skicka gör en urtavla av den och skickar den till klockan.
+let NOTE = { text: 'Mjölk\nRinga tandläkaren\nHämta paket', rem: [] };
+const nLines = () => String(NOTE.text || '').split('\n').map(x => x.trim()).filter(Boolean);
+const setLines = L => { NOTE.text = L.join('\n'); };
+const remOf = t => (NOTE.rem || []).find(r => r.t === t && r.at > Date.now() - 3600e3);
+function remFmt(at) { const d = new Date(at), n = new Date(), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); const tm = new Date(n); tm.setDate(n.getDate() + 1);
+  if (d.toDateString() === n.toDateString()) return hm; if (d.toDateString() === tm.toDateString()) return 'imorgon ' + hm; return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + hm; }
+let saveT = 0;
+function noteSave(send) {
+  clearTimeout(saveT);
+  const run = () => { const j = JSON.stringify({ text: NOTE.text, rem: NOTE.rem || [] }); if (APP) { try { Hem.noteSave(j, !!send); } catch {} } else try { localStorage.setItem('mk.lapp', j); } catch {} };
+  if (send) run(); else saveT = setTimeout(run, 400);
+}
+function toast(msg) { $('#toastT').textContent = msg; const t = $('#toast'); t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); }
+function noteUI() {
+  const L = nLines(), nr = (NOTE.rem || []).filter(r => r.at > Date.now()).length;
+  $('#lappTxt').textContent = L.length ? 'Lapp' : 'Ny lapp';
+  $('#lappSub').textContent = L.length ? '· ' + L.length + (L.length === 1 ? ' sak' : ' saker') + (nr ? ' · ⏰ ' + nr : '') : '· skriv snabbt';
+  if (view !== 'lapp' && !$('#lrows').childElementCount && L.length) {} // ritas när lappen öppnas
+  if (view === 'lapp') rowsUI();
+  lastFace = -1;
+}
+function rowsUI() {
+  const box = $('#lrows'), L = nLines(); box.innerHTML = '';
+  if (!L.length) { box.innerHTML = '<p class="lempty">Lappen är tom. Skriv något här nedanför och tryck +.</p>'; return; }
+  L.forEach((t, i) => {
+    const r = remOf(t), row = document.createElement('div'); row.className = 'lr';
+    const c = document.createElement('button'); c.className = 'lc'; c.textContent = '✓'; c.setAttribute('aria-label', 'Klar: ' + t);
+    c.onclick = () => { row.classList.add('done'); try { navigator.vibrate(10); } catch {} setTimeout(() => { const L2 = nLines(); const k = L2.indexOf(t); if (k >= 0) L2.splice(k, 1); NOTE.rem = (NOTE.rem || []).filter(q => q.t !== t); setLines(L2); noteSave(); noteUI(); }, 380); };
+    const inp = document.createElement('input'); inp.className = 'lt'; inp.value = t; inp.maxLength = 36; inp.setAttribute('aria-label', 'Rad ' + (i + 1));
+    inp.onchange = () => { const v = inp.value.trim(), L2 = nLines(); if (!v) { L2.splice(i, 1); NOTE.rem = (NOTE.rem || []).filter(q => q.t !== t); } else { L2[i] = v; (NOTE.rem || []).forEach(q => { if (q.t === t) q.t = v; }); } setLines(L2); noteSave(); noteUI(); };
+    inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
+    const b = document.createElement('button'); b.className = 'lb' + (r ? ' on' : ''); b.textContent = r ? '⏰ ' + remFmt(r.at) : '⏰'; b.setAttribute('aria-label', 'Påminn om ' + t); b.onclick = () => remOpen(t);
+    row.append(c, inp, b); box.appendChild(row);
+  });
+}
+function addLine() {
+  const inp = $('#lnew'), v = inp.value.trim(); if (!v) { inp.focus(); return; }
+  const L = nLines(); if (L.length >= 24) { toast('Högst 24 rader får plats'); return; }
+  L.push(v.slice(0, 36)); setLines(L); inp.value = ''; noteSave(); noteUI(); flash = .5;
+  const box = $('#lrows'); box.scrollTop = box.scrollHeight; inp.focus();
+}
+$('#ladd').addEventListener('click', addLine);
+$('#lnew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addLine(); } });
+$('#lappBtn').addEventListener('click', e => { e.stopPropagation(); go('lapp'); rowsUI(); if (!nLines().length) setTimeout(() => $('#lnew').focus(), 900); });
+$('#lsend').addEventListener('click', () => {
+  if (!nLines().length) { toast('Skriv något på lappen först'); return; }
+  noteSave(true); flash = 1; toast(APP && D.ready ? 'Lappen skickas till klockan' : (APP ? 'Lappen är sparad. Skickas när klockan är ansluten' : 'Lappen är sparad'));
+});
+let remFor = null;
+function remOpen(t) { remFor = t; $('#lremT').textContent = t; $('#lrem').classList.add('on'); }
+function remClose() { $('#lrem').classList.remove('on'); }
+function remSet(at) {
+  NOTE.rem = (NOTE.rem || []).filter(q => q.t !== remFor);
+  if (at) NOTE.rem.push({ t: remFor, at });
+  noteSave(); noteUI(); remClose(); toast(at ? 'Du blir påmind ' + remFmt(at) : 'Ingen påminnelse');
+}
+$('#lrem').addEventListener('click', e => { if (e.target.id === 'lrem') remClose(); });
+$('#lrem .lchips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const r = b.dataset.r, now = new Date();
+  if (r === '15' || r === '60') return remSet(Date.now() + (+r) * 60e3);
+  if (r === 'kvall') { const d = new Date(now); d.setHours(20, 0, 0, 0); if (d <= now) d.setDate(d.getDate() + 1); return remSet(d.getTime()); }
+  if (r === 'morgon') { const d = new Date(now); d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0); return remSet(d.getTime()); }
+  if (r === 'ingen') return remSet(0);
+  const p = $('#lremPick'), d = new Date(Date.now() + 3600e3); d.setSeconds(0, 0); p.value = new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  try { p.showPicker(); } catch { p.style.pointerEvents = 'auto'; p.focus(); p.click(); }
+});
+$('#lremPick').addEventListener('change', () => { const at = new Date($('#lremPick').value).getTime(); if (!(at > Date.now())) { toast('Välj en tid som inte har passerat'); return; } remSet(at); });
+// klockans skärm i lappvyn: gul lapp med raderna
+function drawNote(g, w, hh) {
+  g.save(); g.fillStyle = '#000'; g.fillRect(0, 0, w, hh); g.beginPath(); g.roundRect(0, 0, w, hh, w * .17); g.clip();
+  const gr = g.createLinearGradient(0, 0, 0, hh); gr.addColorStop(0, '#ffe066'); gr.addColorStop(1, '#ffc53d'); g.fillStyle = gr; g.fillRect(0, 0, w, hh);
+  const L = nLines().slice(0, 9); g.fillStyle = '#3a2a00'; g.font = '700 30px Manrope'; g.textAlign = 'left'; g.fillText('LAPP', 36, 64);
+  const n = Math.max(1, L.length), sz = Math.max(30, Math.min(56, Math.floor((hh - 120) / n * .72)));
+  g.font = '700 ' + sz + 'px Manrope';
+  L.forEach((t, i) => { const y = 100 + (i + 1) * sz * 1.32; const r = remOf(t);
+    g.fillStyle = '#2a1f00'; let tx = t; while (g.measureText(tx).width > w - (r ? 150 : 72) && tx.length > 3) tx = tx.slice(0, -2) + '…'; g.fillText(tx, 36, y);
+    if (r) { g.font = '700 ' + Math.round(sz * .55) + 'px Manrope'; g.fillStyle = '#8a5a00'; g.textAlign = 'right'; g.fillText(remFmt(r.at), w - 30, y); g.textAlign = 'left'; g.font = '700 ' + sz + 'px Manrope'; }
+    g.fillStyle = 'rgba(58,42,0,.15)'; g.fillRect(36, y + sz * .3, w - 72, 2); });
+  if (!L.length) { g.fillStyle = 'rgba(42,31,0,.55)'; g.font = '600 34px Manrope'; g.fillText('Tom lapp', 36, 160); }
+  g.restore();
+}
+function noteLoad() { try { const j = APP ? Hem.note() : localStorage.getItem('mk.lapp'); if (j) { const o = JSON.parse(j); NOTE = { text: String(o.text || ''), rem: Array.isArray(o.rem) ? o.rem : [] }; } } catch {} noteUI(); }
+noteLoad();
 if (APP) { $('#demo').remove(); try { Hem.ready(); } catch {} }
 document.fonts.ready.then(() => {
   raf = requestAnimationFrame(frame);

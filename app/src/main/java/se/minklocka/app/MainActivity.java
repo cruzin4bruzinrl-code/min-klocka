@@ -393,6 +393,12 @@ public class MainActivity extends androidx.activity.ComponentActivity implements
         }
 
         @JavascriptInterface
+        public void putNote(String json) {
+            if (!trusted || json == null || json.length() > 20000) return;
+            ui.post(() -> se.minklocka.app.WatchState.putNote(json));
+        }
+
+        @JavascriptInterface
         public boolean isReady() {
             return trusted && WatchService.readyNow;
         }

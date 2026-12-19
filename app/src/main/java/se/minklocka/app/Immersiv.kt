@@ -52,9 +52,25 @@ object Immersiv {
     }
 
     private class Bridge {
-        @JavascriptInterface fun ready() = main.post { ready = true; sentDial = null; push(); pushDial() }.let { }
+        @JavascriptInterface fun ready() = main.post { ready = true; sentDial = null; push(); pushDial(); pushNote() }.let { }
         @JavascriptInterface fun open(what: String) = main.post { onOpen?.invoke(what) }.let { }
         @JavascriptInterface fun away(on: Boolean) = main.post { away = on }.let { }
+        @JavascriptInterface fun note(): String = WatchState.noteJson
+        /** Lappen ändrad på Klocka-skärmen: skickas vidare till webbsidan, som sparar, påminner och skickar till klockan. */
+        @JavascriptInterface fun noteSave(json: String?, send: Boolean) {
+            val safe = try {
+                val o = JSONObject(json ?: return)
+                val rem = JSONArray()
+                o.optJSONArray("rem")?.let { a -> for (i in 0 until minOf(a.length(), 40)) a.optJSONObject(i)?.let { r ->
+                    val t = r.optString("t", ""); val at = r.optLong("at", 0)
+                    if (t.isNotEmpty() && at > 0) rem.put(JSONObject().put("t", t.take(60)).put("at", at)) } }
+                JSONObject().put("text", o.optString("text", "").take(800)).put("rem", rem).toString()
+            } catch (_: Exception) { return }
+            main.post {
+                WatchState.noteJson = safe
+                WatchState.webJs?.invoke("window.nativeNoteSet&&nativeNoteSet($safe,$send)")
+            }
+        }
     }
 
     private fun js(code: String) { if (ready) wv?.evaluateJavascript(code, null) }
@@ -85,6 +101,13 @@ object Immersiv {
     }
 
     fun pause(on: Boolean) = js("window.MK&&MK.pause($on)")
+
+    fun pushNote() {
+        val j = WatchState.noteJson
+        if (j.isEmpty()) return
+        try { JSONObject(j) } catch (_: Exception) { return }
+        js("window.MK&&MK.note&&MK.note($j)")
+    }
 
     /** Tillbaka-knappen: lämnar en undervy i 3D-scenen först. */
     @JvmStatic fun back(): Boolean {
