@@ -41,6 +41,7 @@ class Pal(
 fun pal(s: Stil): Pal {
     val cs = MaterialTheme.colorScheme
     return when (s) {
+        Stil.HAV, Stil.NEON, Stil.STUDIO -> pal(s.base)
         Stil.GEMINI -> Pal(G_CARD, G_CARD2, G_TXT, G_DIM, G_BLUE, G_ONBLUE, G_GREEN, Color(0xFFFDD663), Color(0xFFF2B8B5), r = 28.dp)
         Stil.MATERIAL -> Pal(cs.surfaceContainer, cs.surfaceContainerHigh, cs.onSurface, cs.onSurfaceVariant, cs.primaryContainer, cs.onPrimaryContainer, Color(0xFF2E9E5B), Color(0xFFE0A100), cs.error, r = 24.dp)
         Stil.COCKPIT -> Pal(Color(0xFF03090D), Color(0xFF07161C), Color(0xFFCFEFF5), Color(0xFF5E8A93), Color(0xFF2EF2FF), Color(0xFF03090D), Color(0xFF2EF2FF), Color(0xFFFFB020), Color(0xFFFF5A5A), FontFamily.Monospace, 4.dp, 1.dp, Color(0xFF2B5058))
