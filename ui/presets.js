@@ -192,4 +192,4 @@ BATTPIC.fieldTop=function(e){const w=e.w||240,H=e.h||150,out=[];
 
 // Vit bild som täcker den tomma delen av ett färgat fält i bakgrunden: färgen sjunker när batteriet laddas ur.
 BATTPIC.drain=function(e){const w=e.w||240,H=e.h||160,out=[];
-  for(let lv=0;lv<7;lv++){const h=Math.max(2,Math.round(H*(6-Math.max(lv,.4))/6)),cv=mk(w,h),c=ctxOf(cv);if(lv<6){c.fillStyle='#ffffff';c.fillRect(0,0,w,h);}out.push(cv);}return out;};
+  for(let lv=0;lv<7;lv++){const h=Math.max(2,Math.round(H*(6-Math.max(lv,.4))/6)),cv=mk(w,h),c=ctxOf(cv);if(lv<6){c.fillStyle=e.a8&&e.c?e.c:'#ffffff';c.fillRect(0,0,w,h);}out.push(cv);}return out;};   // med a8 används bara genomskinligheten på klockan, färgen syns i förhandsbilden
