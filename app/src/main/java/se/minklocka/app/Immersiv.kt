@@ -52,7 +52,7 @@ object Immersiv {
     }
 
     private class Bridge {
-        @JavascriptInterface fun ready() = main.post { ready = true; sentDial = null; push(); pushDial(); pushNote() }.let { }
+        @JavascriptInterface fun ready() = main.post { ready = true; sentDial = null; push(); pushDial(); pushNote(); setWorld(world) }.let { }
         @JavascriptInterface fun open(what: String) = main.post { onOpen?.invoke(what) }.let { }
         @JavascriptInterface fun away(on: Boolean) = main.post { away = on }.let { }
         @JavascriptInterface fun note(): String = WatchState.noteJson
@@ -100,6 +100,9 @@ object Immersiv {
         }.start()
     }
 
+    private var world = "norrsken"
+    fun setWorld(w: String) { world = w; js("window.MK&&MK.world&&MK.world('$w')") }
+
     fun pause(on: Boolean) = js("window.MK&&MK.pause($on)")
 
     fun pushNote() {
@@ -119,11 +122,12 @@ object Immersiv {
 }
 
 @Composable
-fun ImmersiveHome(a: Acts) {
+fun ImmersiveHome(a: Acts, world: String = "norrsken") {
     val d = WatchState
     Immersiv.onOpen = { if (it == "dials") a.dials() }
     LaunchedEffect(d.steps, d.pulse, d.battery, d.stepGoal, d.hours, d.pulseDay, d.ready, d.dialName) { Immersiv.push() }
     LaunchedEffect(d.dial) { Immersiv.pushDial() }
+    LaunchedEffect(world) { Immersiv.setWorld(world) }
     DisposableEffect(Unit) {
         Immersiv.pause(false)
         onDispose { Immersiv.pause(true) }

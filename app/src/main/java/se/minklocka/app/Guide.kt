@@ -47,7 +47,7 @@ fun pal(s: Stil): Pal {
         Stil.TIDNING -> Pal(Color(0xFFF3EFE6), Color(0xFFEDE7DA), Color(0xFF1B1A17), Color(0xFF6E6A61), Color(0xFF1B1A17), Color(0xFFF3EFE6), Color(0xFF1B1A17), Color(0xFF8A6A1C), Color(0xFF8A1C1C), FontFamily.Serif, 0.dp, 1.dp, Color(0xFF1B1A17))
         Stil.BENTO -> Pal(Color(0xFF0B0D12), Color(0xFF171A22), Color(0xFFF1F2F6), Color(0xFF8C92A4), Color(0xFFFF8A3C), Color(0xFF2A1406), Color(0xFF34C77B), Color(0xFFFFB020), Color(0xFFFF5A5A), r = 26.dp)
         Stil.BRUTAL -> Pal(Color(0xFFFFF36B), Color.White, Color.Black, Color(0xFF444444), Color(0xFFFF4FD2), Color.Black, Color(0xFF2BB673), Color(0xFFFF9F1C), Color(0xFFE5383B), null, 0.dp, 3.dp, Color.Black)
-        Stil.NORRSKEN -> Pal(Color(0x22FFFFFF), Color(0x1AFFFFFF), Color.White, Color(0xB3FFFFFF), Color(0xFF1DE9B6), Color(0xFF02221A), Color(0xFF1DE9B6), Color(0xFFFFD166), Color(0xFFFF6B9A), r = 28.dp, border = 1.dp, borderCol = Color(0x33FFFFFF))
+        Stil.NORRSKEN -> Pal(Color(0x22FFFFFF), Color(0x1AFFFFFF), Color.White, Color(0xB3FFFFFF), Varld.a1, Color(0xFF02221A), Varld.a1, Color(0xFFFFD166), Color(0xFFFF6B9A), r = 28.dp, border = 1.dp, borderCol = Color(0x33FFFFFF))
         Stil.PRICK -> Pal(Color.Black, Color(0xFF111111), Color(0xFFEDEDED), Color(0xFF8A8A8A), Color(0xFFE8202A), Color.White, Color(0xFFEDEDED), Color(0xFFFFB020), Color(0xFFE8202A), FontFamily.Monospace, 12.dp)
         Stil.TERMINAL -> Pal(Color(0xFF070B07), Color(0xFF0C140C), Color(0xFF39FF14), Color(0xFF1E6B1E), Color(0xFF39FF14), Color(0xFF070B07), Color(0xFF39FF14), Color(0xFFFFB000), Color(0xFFFF4040), FontFamily.Monospace, 0.dp, 1.dp, Color(0xFF1E6B1E))
         Stil.LCD -> Pal(Color(0xFF26282B), Color(0xFFA3B38C), Color(0xFF1C2416), Color(0xFF4A5A3A), Color(0xFF1C2416), Color(0xFFA3B38C), Color(0xFF1C2416), Color(0xFF5A4A10), Color(0xFF8A1010), FontFamily.Monospace, 10.dp, 3.dp, Color(0xFF111111))
@@ -97,7 +97,7 @@ fun StyledNav(s: Stil, tab: Int, onTab: (Int) -> Unit) {
 fun UnifiedShell(s: Stil, tab: Int, onTab: (Int) -> Unit, body: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         // Norrskenet ritas bara bakom Klocka och Hälsa; här räcker en mörk färg (sparar kraft)
-        if (s == Stil.NORRSKEN) Box(Modifier.fillMaxSize().background(Color(0xFF050814))) else StilBackdrop(s)
+        if (s == Stil.NORRSKEN) Box(Modifier.fillMaxSize().background(Varld.bg)) else StilBackdrop(s)
         Column(Modifier.fillMaxSize()) {
             StilHeader(s)
             Box(Modifier.weight(1f).fillMaxWidth()) { body() }

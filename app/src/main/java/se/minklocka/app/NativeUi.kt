@@ -130,9 +130,8 @@ object NativeUi {
 
 @Composable
 private fun App(wv: WebView, js: (String) -> Unit) {
-    val dark = isSystemInDarkTheme()
     val ctx = LocalContext.current
-    val scheme = if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
+    val sysDark = isSystemInDarkTheme()
     val prefs = remember { ctx.getSharedPreferences(WatchService.PREFS, android.content.Context.MODE_PRIVATE) }
     var stil by remember {
         // En gång: byt till den nya Gemini-stilen
@@ -142,6 +141,10 @@ private fun App(wv: WebView, js: (String) -> Unit) {
         mutableStateOf(SEX.firstOrNull { it.name == prefs.getString("ui_stil", "") } ?: Stil.GEMINI)
     }
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    // Studio är alltid ljus; övriga följer telefonen
+    val dark = sysDark && stil != Stil.STUDIO
+    val scheme = if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
+    SideEffect { Varld.set(stil) }
     val haptic = LocalHapticFeedback.current
     LaunchedEffect(Unit) {
         while (true) {
@@ -193,7 +196,7 @@ private fun App(wv: WebView, js: (String) -> Unit) {
     val fxScope = rememberCoroutineScope()
     val onTab: (Int) -> Unit = { i -> if (tab != i) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         // Gemini: skärmen splittras i prickar som går ihop till nästa flik
-        if (stil == Stil.GEMINI && act != null && !WatchState.webOverlay && slot.width > 0f) fx.run(act, hostView, slot, fxScope) { tab = i } else tab = i } }
+        if (stil.base == Stil.GEMINI && act != null && !WatchState.webOverlay && slot.width > 0f) fx.run(act, hostView, slot, fxScope) { tab = i } else tab = i } }
     val acts = Acts(
         dials = { onTab(2) }, health = { onTab(1) },
         find = { js("var b=document.getElementById('btnFind');b&&b.click()") },
@@ -212,7 +215,7 @@ private fun App(wv: WebView, js: (String) -> Unit) {
         .size(with(dens) { slot.width.toDp() }, with(dens) { slot.height.toDp() })
     MaterialTheme(colorScheme = scheme) {
         Box(Modifier.fillMaxSize()) {
-            key(stil) { StilShell(stil, tab, onTab, body) }
+            key(stil) { StilShell(stil.base, tab, onTab, body) }
             // Webbvyn finns alltid kvar, så att anslutningen och sidans logik fortsätter
             AndroidView(
                 factory = {
@@ -228,20 +231,20 @@ private fun App(wv: WebView, js: (String) -> Unit) {
             )
             // Sidans egna fönster (redigeraren, frågor) visas ovanpå; då göms Android-delen en stund
             if (!WatchState.webOverlay) Box(slotMod) {
-                AnimatedContent(targetState = tab, transitionSpec = { stilTransition(stil, initialState, targetState) }, label = "flik") { t ->
+                AnimatedContent(targetState = tab, transitionSpec = { stilTransition(stil.base, initialState, targetState) }, label = "flik") { t ->
                     when (t) {
-                        0 -> Box(Modifier.fillMaxSize()) { if (stil != Stil.NORRSKEN) StilBackdrop(stil); StilHome(stil, acts) }
-                        1 -> Box(Modifier.fillMaxSize()) { StilBackdrop(stil); StilHealth(stil, acts) }
-                        2 -> DialsScreen(stil, js)
+                        0 -> Box(Modifier.fillMaxSize()) { val w = stil.world; if (w != null) ImmersiveHome(acts, w) else { StilBackdrop(stil.base); StilHome(stil.base, acts) } }
+                        1 -> Box(Modifier.fillMaxSize()) { StilBackdrop(stil.base); StilHealth(stil.base, acts) }
+                        2 -> DialsScreen(stil.base, js)
                         else -> Spacer(Modifier.fillMaxSize())
                     }
                 }
             }
             DotOverlay(fx, slotMod)
             StilPicker(WatchState.picking, stil, onPick = { stil = it; WatchState.picking = false }, onClose = { WatchState.picking = false })
-            TourOverlay(stil, onTab)
-            HealthGuide(stil, js)
-            AskOverlay(stil, js)
+            TourOverlay(stil.base, onTab)
+            HealthGuide(stil.base, js)
+            AskOverlay(stil.base, js)
         }
     }
 }

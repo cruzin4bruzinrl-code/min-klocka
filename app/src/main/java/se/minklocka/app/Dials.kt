@@ -84,7 +84,7 @@ fun DialsScreen(s: Stil, js: (String) -> Unit) {
         else -> all
     }
     val shape = RoundedCornerShape(maxOf(p.r, 8.dp))
-    val bodyBg = when (s) { Stil.GEMINI -> G_BG; Stil.NORRSKEN -> Color(0xFF050814); Stil.MATERIAL -> androidx.compose.material3.MaterialTheme.colorScheme.surface; Stil.KLADD -> Color(0xFFFBF8EF); Stil.LCD -> Color(0xFF26282B); Stil.COCKPIT -> Color(0xFF03090D); else -> Color(0xFF0E1116) }
+    val bodyBg = when (s) { Stil.GEMINI -> G_BG; Stil.NORRSKEN -> Varld.bg; Stil.MATERIAL -> androidx.compose.material3.MaterialTheme.colorScheme.surface; Stil.KLADD -> Color(0xFFFBF8EF); Stil.LCD -> Color(0xFF26282B); Stil.COCKPIT -> Color(0xFF03090D); else -> Color(0xFF0E1116) }
     val solidCard = if (p.card.alpha < .9f) Color(0xFF141A2E) else p.card
     Column(Modifier.fillMaxSize().background(bodyBg).padding(horizontal = 14.dp)) {
         // vald urtavla: bild, namn, skicka

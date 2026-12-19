@@ -58,6 +58,9 @@ enum class Stil(val title: String, val blurb: String) {
     BENTO("Bento", "Rutor som fylls som ett glas, värmekarta för dygnet och veckan, EKG-linje som löper."),
     BRUTAL("Brutal", "Ett block per tusen steg som slås in ett i taget, kvitto över timmarna, tjocka staplar."),
     NORRSKEN("Norrsken", "Klockan i 3D som svävar i rymden. Tryck på det som svävar runt den så flyger kameran dit."),
+    HAV("Djuphav", "Klockan i 3D som svävar i havet, med ljusstrålar uppifrån. Stegen, pulsen och batteriet i stora glasbubblor."),
+    NEON("Neonstad", "Klockan i 3D i en neonstad på kvällen. Glödande rutnät, en randig sol och siffror som neonskyltar."),
+    STUDIO("Studio", "Ljust och rent, som en produktbild. Klockan i 3D på en sockel, vita kort och mörk text."),
     PRICK("Prickmatris", "Allt ritat med lysande prickar som tänds en i taget. Svep mellan sidorna i Hälsa."),
     TERMINAL("Terminal", "Som en kommandorad. Text som skrivs fram, staplar av tecken, kommandon du trycker på."),
     LCD("LCD", "Som en klassisk digitalklocka. Sjusegmentssiffror, segmentstaplar och fysiska knappar med lampa."),
@@ -69,7 +72,7 @@ enum class Stil(val title: String, val blurb: String) {
     fun web(dark: Boolean) = when (this) {
         GEMINI -> "gemini"
         MATERIAL -> if (dark) "m3pixel" else "m3ljus"
-        COCKPIT -> "cockpit"; TIDNING -> "tidning"; BENTO -> "bento"; BRUTAL -> "brutal"; NORRSKEN -> "norrsken"; PRICK -> "prick"
+        COCKPIT -> "cockpit"; TIDNING -> "tidning"; BENTO -> "bento"; BRUTAL -> "brutal"; NORRSKEN, HAV, NEON -> "norrsken"; STUDIO -> "m3ljus"; PRICK -> "prick"
         else -> web3(this)
     }
 
@@ -82,6 +85,8 @@ enum class Stil(val title: String, val blurb: String) {
         BENTO -> BT_BG to false
         BRUTAL -> BR_YEL to true
         NORRSKEN -> NS_BG to false
+        HAV, NEON -> Varld.bg to false
+        STUDIO -> cs.surface to true
         PRICK -> Color.Black to false
         else -> bars3(this)
     }
@@ -94,7 +99,7 @@ private val TD_PAPER = Color(0xFFF3EFE6); private val TD_INK = Color(0xFF1B1A17)
 private val BT_BG = Color(0xFF0B0D12); private val BT_CARD = Color(0xFF171A22); private val BT_GREEN = Color(0xFF1F8A5B)
 private val BT_ORANGE = Color(0xFFFF8A3C); private val BT_LILAC = Color(0xFFB9A7FF); private val BT_TXT = Color(0xFFF1F2F6)
 private val BR_YEL = Color(0xFFFFF36B); private val BR_PINK = Color(0xFFFF4FD2); private val BR_BLUE = Color(0xFF4DD2FF); private val BR_GREEN = Color(0xFFB6FF6B)
-private val NS_BG = Color(0xFF050814); private val NS_TEAL = Color(0xFF1DE9B6); private val NS_VIO = Color(0xFF7C4DFF); private val NS_BLUE = Color(0xFF2979FF)
+private val NS_BG: Color get() = Varld.bg; private val NS_TEAL: Color get() = Varld.a1; private val NS_VIO: Color get() = Varld.a2; private val NS_BLUE: Color get() = Varld.a3
 private val PR_RED = Color(0xFFE8202A); private val PR_OFF = Color(0xFF1A1A1A); private val PR_TXT = Color(0xFFEDEDED)
 
 private val MONO = FontFamily.Monospace
@@ -322,6 +327,15 @@ private fun MiniPreview(s: Stil, m: Modifier) {
                 rr(Color.Black, .22f, .18f, .56f, .32f, 16f); rr(Color.White.copy(alpha = .14f), .1f, .58f, .8f, .12f, 14f); rr(Color.White.copy(alpha = .14f), .2f, .86f, .6f, .08f, 30f) }
             Stil.PRICK -> { drawRect(Color.Black); val d = w / 12f
                 for (r in 0 until 20) for (c in 0 until 11) { val on = ((r * 7 + c * 13) % 10) / 10f < k * .6f && r in 4..12; drawCircle(if (on) PR_RED else PR_OFF, d * .32f, Offset(d * (c + .5f), d * (r + 2f))) } }
+            Stil.HAV, Stil.NEON, Stil.STUDIO -> {
+                val (bg, a, b) = when (s) { Stil.HAV -> Triple(Color(0xFF02223D), Color(0xFF2EF2C9), Color(0xFF2A7FFF)); Stil.NEON -> Triple(Color(0xFF14002C), Color(0xFFFF2FD0), Color(0xFF2EF2FF)); else -> Triple(Color(0xFFEEEBE5), Color.White, Color(0xFF15161A)) }
+                drawRect(bg)
+                if (s == Stil.NEON) for (i in 0..6) drawLine(a.copy(alpha = .6f), Offset(0f, h * (.72f + i * .045f)), Offset(w, h * (.72f + i * .045f)), 1.5f)
+                if (s == Stil.HAV) for (i in 0..3) drawRect(a.copy(alpha = .08f + .04f * k), Offset(w * (.1f + i * .25f), 0f), Size(w * .08f, h))
+                if (s == Stil.STUDIO) drawOval(Color(0x22000000), Offset(w * .25f, h * .66f), Size(w * .5f, h * .06f))
+                rr(Color(0xFF16181C), .27f, .24f + .02f * k, .46f, .42f, 18f); rr(if (s == Stil.STUDIO) Color(0xFF2A2D33) else b.copy(alpha = .8f), .31f, .28f + .02f * k, .38f, .34f, 12f)
+                rr(if (s == Stil.STUDIO) Color.White else a.copy(alpha = .25f), .05f, .08f, .3f, .12f, 12f); rr(if (s == Stil.STUDIO) Color.White else b.copy(alpha = .25f), .65f, .5f, .3f, .12f, 12f)
+                rr(if (s == Stil.STUDIO) b else a, .3f, .86f, .4f, .07f, 30f) }
             else -> mini3(s, k)
         }
     }

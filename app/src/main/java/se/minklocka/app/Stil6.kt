@@ -43,7 +43,7 @@ import kotlin.math.sin
  * men alla säger samma enkla saker: hur det går, med ett ord ett barn förstår.
  */
 
-val SEX = listOf(Stil.GEMINI, Stil.MATERIAL, Stil.COCKPIT, Stil.NORRSKEN, Stil.LCD, Stil.KLADD, Stil.RADAR)
+val SEX = listOf(Stil.GEMINI, Stil.MATERIAL, Stil.COCKPIT, Stil.NORRSKEN, Stil.HAV, Stil.NEON, Stil.STUDIO, Stil.LCD, Stil.KLADD, Stil.RADAR)
 
 private val D = WatchState
 private fun sf() = if (D.steps >= 0) (D.steps / D.stepGoal.toFloat()).coerceIn(0f, 1f) else 0f
@@ -120,7 +120,7 @@ fun Nav6(s: Stil, tab: Int, onTab: (Int) -> Unit) {
             NAV6.forEachIndexed { i, l -> val on = i == tab
                 val sc by animateFloatAsState(if (on) 1.18f else 1f, spring(dampingRatio = .5f, stiffness = 400f), label = "d")
                 Column(Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(if (on) Color.White.copy(alpha = .16f) else Color.Transparent).selectable(selected = on, role = Role.Tab) { onTab(i) }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    DockIconPub(i, if (on) Color(0xFF1DE9B6) else Color.White.copy(alpha = .7f), Modifier.graphicsLayer { scaleX = sc; scaleY = sc })
+                    DockIconPub(i, if (on) Varld.a1 else Color.White.copy(alpha = .7f), Modifier.graphicsLayer { scaleX = sc; scaleY = sc })
                     Text(l, color = if (on) Color.White else Color.White.copy(alpha = .6f), fontSize = 10.sp, maxLines = 1)
                 } }
         }
@@ -325,7 +325,7 @@ private fun ColumnScope.CkHealth(a: Acts, mode: Int, set: (Int) -> Unit) {
 // ---------------------------------------------------------------------
 // NORRSKEN
 // ---------------------------------------------------------------------
-private val NT = Color(0xFF1DE9B6); private val NP = Color(0xFFFF6B9A); private val NB = Color(0xFF2979FF)
+private val NT: Color get() = Varld.a1; private val NP = Color(0xFFFF6B9A); private val NB: Color get() = Varld.a3
 
 @Composable
 private fun ColumnScope.NsHome(a: Acts) {
@@ -608,9 +608,10 @@ private fun hex(c: Color): String = "#%06X".format(c.toArgb() and 0xFFFFFF)
 fun webTokens(s: Stil, cs: ColorScheme): String {
     val m: Map<String, String> = when (s) {
         Stil.GEMINI -> mapOf("ink" to "#131314", "text" to "#E3E3E3", "dim" to "#C4C7C5", "glass" to "#1E1F20", "edge" to "transparent", "a1" to "#A8C7FA", "a2" to "#D96570", "onpri" to "#062E6F", "pricont" to "#004A77", "onpricont" to "#C2E7FF", "navbg" to "#1E1F20", "r" to "28px", "font" to "'Google Sans', Roboto, sans-serif")
-        Stil.MATERIAL -> mapOf("ink" to hex(cs.surface), "text" to hex(cs.onSurface), "dim" to hex(cs.onSurfaceVariant), "glass" to hex(cs.surfaceContainerHigh), "edge" to "transparent",
+        Stil.MATERIAL, Stil.STUDIO -> mapOf("ink" to hex(cs.surface), "text" to hex(cs.onSurface), "dim" to hex(cs.onSurfaceVariant), "glass" to hex(cs.surfaceContainerHigh), "edge" to "transparent",
             "a1" to hex(cs.primary), "a2" to hex(cs.primary), "onpri" to hex(cs.onPrimary), "pricont" to hex(cs.primaryContainer), "onpricont" to hex(cs.onPrimaryContainer), "navbg" to hex(cs.surfaceContainer), "r" to "24px", "font" to "Roboto, 'Google Sans', sans-serif")
         Stil.COCKPIT -> mapOf("ink" to "#03090D", "text" to "#CFEFF5", "dim" to "#5E8A93", "glass" to "#07161C", "edge" to "#2B5058", "a1" to "#2EF2FF", "a2" to "#2EF2FF", "onpri" to "#03090D", "pricont" to "#0F2A30", "onpricont" to "#2EF2FF", "navbg" to "#03090D", "r" to "4px", "font" to "'Roboto Mono', monospace")
+        Stil.HAV, Stil.NEON -> mapOf("ink" to Varld.hex(Varld.bg), "text" to "#FFFFFF", "dim" to "rgba(255,255,255,.7)", "glass" to "rgba(255,255,255,.08)", "edge" to "rgba(255,255,255,.16)", "a1" to Varld.hex(Varld.a1), "a2" to Varld.hex(Varld.a2), "onpri" to "#02101A", "pricont" to "rgba(255,255,255,.12)", "onpricont" to Varld.hex(Varld.a1), "navbg" to Varld.hex(Varld.bg), "r" to "28px", "font" to "Roboto, sans-serif")
         Stil.NORRSKEN -> mapOf("ink" to "#050814", "text" to "#FFFFFF", "dim" to "rgba(255,255,255,.7)", "glass" to "rgba(255,255,255,.08)", "edge" to "rgba(255,255,255,.16)", "a1" to "#1DE9B6", "a2" to "#7C4DFF", "onpri" to "#02221A", "pricont" to "rgba(29,233,182,.18)", "onpricont" to "#1DE9B6", "navbg" to "#050814", "r" to "28px", "font" to "Roboto, sans-serif")
         Stil.LCD -> mapOf("ink" to "#26282B", "text" to "#E5E7EA", "dim" to "#9A9DA2", "glass" to "#33363A", "edge" to "#111111", "a1" to "#A3B38C", "a2" to "#A3B38C", "onpri" to "#1C2416", "pricont" to "#A3B38C", "onpricont" to "#1C2416", "navbg" to "#26282B", "r" to "10px", "font" to "'Roboto Mono', monospace")
         Stil.KLADD -> mapOf("ink" to "#FBF8EF", "text" to "#26304A", "dim" to "#5B6478", "glass" to "#FFF4C2", "edge" to "transparent", "a1" to "#FFD43B", "a2" to "#FF8FAB", "onpri" to "#26304A", "pricont" to "#FFE066", "onpricont" to "#26304A", "navbg" to "#FBF8EF", "r" to "4px", "font" to "Roboto, sans-serif")

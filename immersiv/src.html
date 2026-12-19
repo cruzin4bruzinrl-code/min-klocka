@@ -6,7 +6,7 @@
 <title>Min klocka – immersiv prototyp</title>
 <meta name="claude:search" content="En immersiv 3D-prototyp av en app för en smartklocka. Klockan svävar i mörk rymd med steg, puls och batteri som hologram runt sig. Tryck på ett hologram så flyger kameran in till en egen vy för pulsen, stegen eller urtavlorna. Byggd med Three.js, glöd och partiklar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@300;400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#f2f6ff;--dim:rgba(242,246,255,.62);--teal:#2ef2c9;--pink:#ff5d8f;--vio:#8f6bff;--glass:rgba(255,255,255,.07);--edge:rgba(255,255,255,.16)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -18,6 +18,35 @@ html,body{margin:0;height:100%;background:#03050b;color:var(--ink);font:15px/1.4
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body[data-w=hav]{background:#02223d}body[data-w=neon]{background:#14002c}body[data-w=studio]{background:#eeebe5}
+/* Djuphav: datan i glasbubblor */
+body[data-w=hav] .holo{width:112px;height:112px;min-width:0;padding:0;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.32),rgba(120,220,255,.08) 45%,rgba(46,242,201,.12));border-color:rgba(190,245,255,.45);box-shadow:inset 0 0 30px rgba(120,230,255,.25),0 0 40px rgba(46,242,201,.15)}
+body[data-w=hav] .holo b{font-size:30px}body[data-w=hav] #h-tavlor b{font-size:15px!important}
+body[data-w=hav] #lines line{stroke:rgba(160,240,255,.3)}
+/* Neonstad: siffror som neonskyltar */
+body[data-w=neon] .holo{background:rgba(20,0,40,.45);border:1.5px solid rgba(255,47,208,.75);box-shadow:0 0 18px rgba(255,47,208,.45),inset 0 0 14px rgba(255,47,208,.2);border-radius:10px}
+body[data-w=neon] .holo b{font-family:Anton,"Space Grotesk";color:#fff;text-shadow:0 0 8px #ff2fd0,0 0 22px #ff2fd0}
+body[data-w=neon] #h-puls,body[data-w=neon] #h-batt{border-color:rgba(46,242,255,.8);box-shadow:0 0 18px rgba(46,242,255,.45),inset 0 0 14px rgba(46,242,255,.2)}
+body[data-w=neon] #h-puls b,body[data-w=neon] #h-batt b{text-shadow:0 0 8px #2ef2ff,0 0 22px #2ef2ff}
+body[data-w=neon] #top h1{font-family:Anton,"Space Grotesk";font-weight:400;letter-spacing:.02em;text-transform:uppercase;text-shadow:0 0 12px #ff2fd0,0 0 30px #ff2fd0}
+body[data-w=neon] .pill{border:1.5px solid #2ef2ff;color:#2ef2ff;box-shadow:0 0 14px rgba(46,242,255,.45)}
+body[data-w=neon] #lines line{stroke:rgba(255,120,230,.45)}body[data-w=neon] #lines circle{fill:#ff2fd0}
+body[data-w=neon] #lappBtn{background:linear-gradient(90deg,#ff2fd0,#ffb43c);color:#1a0020;border:0;box-shadow:0 0 30px rgba(255,47,208,.6)}
+body[data-w=neon] #lappBtn small{color:rgba(26,0,32,.7)}body[data-w=neon] #lappBtn .ico{background:#1a0020;color:#ffb43c}
+/* Studio: ljust, vita kort och mörk text */
+body[data-w=studio]{--ink:#15161a;--dim:rgba(21,22,26,.55);--glass:#ffffff;--edge:rgba(0,0,0,.06)}
+body[data-w=studio] .holo{background:#fff;border:0;box-shadow:0 10px 30px rgba(0,0,0,.1);backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-w=studio] .holo b{font-family:Anton,"Space Grotesk";font-weight:400;letter-spacing:0}
+body[data-w=studio] #lines line{stroke:rgba(21,22,26,.25)}body[data-w=studio] #lines circle{fill:#15161a}
+body[data-w=studio] .pill{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.08);border:0}body[data-w=studio] .dot{background:#1db97a;box-shadow:none}
+body[data-w=studio] #lappBtn{background:#15161a;color:#fff;border:0;box-shadow:0 10px 30px rgba(0,0,0,.25)}body[data-w=studio] #lappBtn small{color:rgba(255,255,255,.65)}
+body[data-w=studio] .view{background:linear-gradient(rgba(238,235,229,0),rgba(238,235,229,.85) 45%,rgba(238,235,229,.96))}
+body[data-w=studio] .view p{color:rgba(21,22,26,.8)}body[data-w=studio] #back{background:#fff;border:0;box-shadow:0 4px 18px rgba(0,0,0,.1)}
+body[data-w=studio] .lt{color:#15161a}body[data-w=studio] .lr{border-color:rgba(0,0,0,.08)}body[data-w=studio] .ladd input{background:#fff;color:#15161a}
+body[data-w=studio] .lv .k{color:#b07800}body[data-w=studio] .lb.on{color:#7a5200}
+body[data-w=studio] .lrem-card{background:#fff;color:#15161a}body[data-w=studio] .lchips button{background:#f3f1ec}
+body[data-w=studio] #load{background:#eeebe5}body[data-w=studio] #load p{color:rgba(21,22,26,.5)}
+body[data-w=studio] #toast{color:#15161a}
 </style>
 </head>
 <body>
@@ -233,6 +262,7 @@ function glowTex(stops) {
 const softDot = glowTex([[0, 'rgba(255,255,255,1)'], [.25, 'rgba(255,255,255,.5)'], [1, 'rgba(255,255,255,0)']]);
 
 // ---------- rymden ----------
+const space = new THREE.Group(); scene.add(space);
 {
   const n = 2600, p = new Float32Array(n * 3), col = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
@@ -243,11 +273,11 @@ const softDot = glowTex([[0, 'rgba(255,255,255,1)'], [.25, 'rgba(255,255,255,.5)
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: .35, map: softDot, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+  space.add(new THREE.Points(g, new THREE.PointsMaterial({ size: .35, map: softDot, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
   const neb = [[0x1de9b6, -14, 6, -40, 46, .22], [0x7c4dff, 16, -4, -46, 56, .26], [0x2979ff, -4, -14, -36, 40, .18], [0xff5d8f, 20, 14, -60, 40, .08]];
   neb.forEach(([c, x, y, z, s, o]) => {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex([[0, 'rgba(255,255,255,1)'], [1, 'rgba(255,255,255,0)']]), color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending }));
-    sp.position.set(x, y, z); sp.scale.set(s, s, 1); scene.add(sp);
+    sp.position.set(x, y, z); sp.scale.set(s, s, 1); space.add(sp);
   });
 }
 // svävande damm runt klockan
@@ -329,6 +359,57 @@ const rings = [0, 1].map(() => {
   const m = new THREE.Mesh(new THREE.RingGeometry(1, 1.025, 96), new THREE.MeshBasicMaterial({ color: 0xff5d8f, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
   m.position.z = -.3; watch.add(m); return m;
 });
+
+// ---------- världar: Norrsken (rymd), Djuphav, Neonstad och Studio ----------
+const amb = new THREE.AmbientLight(0xffffff, 0); scene.add(amb);
+const worlds = {};
+{ // Neonstad: glödande rutnät, randig sol, rosa och cyan sken
+  const g = new THREE.Group(); worlds.neon = g; scene.add(g);
+  const grid = new THREE.GridHelper(90, 64, 0xff2fd0, 0xff2fd0); grid.position.y = -3.3; grid.material.transparent = true; grid.material.opacity = .7; grid.material.toneMapped = false; g.add(grid);
+  const sun = new THREE.Mesh(new THREE.CircleGeometry(7, 96), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false,
+    vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'varying vec2 v;void main(){vec3 c=mix(vec3(1.,.15,.6),vec3(1.,.82,.25),v.y);float band=step(.5,fract(v.y*16.))+step(.6,v.y);if(band<.5&&v.y<.6)discard;gl_FragColor=vec4(c*1.3,1.);}' }));
+  sun.position.set(0, 9, -42); g.add(sun); g.userData.sun = sun;
+  const mtn = new THREE.Mesh(new THREE.PlaneGeometry(120, 10, 60, 1), new THREE.MeshBasicMaterial({ color: 0x1a0030, toneMapped: false }));
+  { const p = mtn.geometry.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) p.setY(i, 5 - Math.abs(Math.sin(p.getX(i) * .17)) * 6 - Math.random() * 1.5); }
+  mtn.position.set(0, 3.5, -38); g.add(mtn);
+  g.userData.grid = grid;
+}
+{ // Djuphav: ljusstrålar uppifrån och bubblor som stiger
+  const g = new THREE.Group(); worlds.hav = g; scene.add(g);
+  for (let i = 0; i < 11; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.8 + Math.random() * 1.6, 26), new THREE.MeshBasicMaterial({ color: 0x8fe3ff, transparent: true, opacity: .045 + Math.random() * .05, blending: THREE.AdditiveBlending, depthWrite: false, side: 2, toneMapped: false }));
+    m.position.set(-8 + i * 1.6, 7, -7 - Math.random() * 5); m.rotation.z = .28; m.userData.ph = Math.random() * 6; g.add(m); }
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.MeshStandardMaterial({ color: 0x0a3a4a, roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -4.2; g.add(floor);
+}
+{ // Studio: ljust rum, sockel och mjuk skugga
+  const g = new THREE.Group(); worlds.studio = g; scene.add(g);
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.85, .55, 96), new THREE.MeshPhysicalMaterial({ color: 0xefece6, roughness: .5, clearcoat: .3 })); ped.position.y = -2.75; g.add(ped);
+  const shc = document.createElement('canvas'); shc.width = shc.height = 128; { const x = shc.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); }
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shc), transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = -2.465; g.add(sh); g.userData.sh = sh;
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.MeshStandardMaterial({ color: 0xe9e6df, roughness: 1 })); wall.position.set(0, 4, -14); g.add(wall);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.MeshStandardMaterial({ color: 0xdedad2, roughness: 1 })); fl.rotation.x = -Math.PI / 2; fl.position.y = -3.03; g.add(fl);
+}
+const W = {
+  norrsken: { bg: 0x03050b, fog: .025, exp: 1.05, bloom: .7, a: 0x1de9b6, b: 0x7c4dff, dust: 0xbfffee, amb: 0, key: 1.4, halo: .35, space: 1 },
+  hav: { bg: 0x02223d, fog: .07, exp: 1.1, bloom: .6, a: 0x2ef2c9, b: 0x2a7fff, dust: 0xcff6ff, amb: .25, key: 1.1, halo: .3, space: 0 },
+  neon: { bg: 0x14002c, fog: .028, exp: 1.05, bloom: .85, a: 0xff2fd0, b: 0x2ef2ff, dust: 0xffb8f0, amb: .1, key: 1.0, halo: .3, space: 0 },
+  studio: { bg: 0xeeebe5, fog: .012, exp: 1.0, bloom: 0, a: 0xffffff, b: 0xffffff, dust: 0x9a9690, amb: .9, key: 2.4, halo: 0, space: 0 }
+};
+let world = 'norrsken';
+function setWorld(w) {
+  if (!W[w]) w = 'norrsken'; world = w; const c = W[w];
+  document.body.dataset.w = w;
+  scene.background.setHex(c.bg); scene.fog.color.setHex(c.bg); scene.fog.density = c.fog;
+  R.toneMappingExposure = c.exp; bloom.strength = c.bloom;
+  rimA.color.setHex(c.a); rimB.color.setHex(c.b); rimA.visible = rimB.visible = w !== 'studio';
+  halo.material.color.setHex(c.a); halo.visible = c.halo > 0;
+  dust.material.color.setHex(c.dust); dust.material.blending = w === 'studio' ? THREE.NormalBlending : THREE.AdditiveBlending; dust.material.opacity = w === 'studio' ? .35 : .7; dust.material.needsUpdate = true;
+  amb.intensity = c.amb; key.intensity = c.key; space.visible = !!c.space;
+  for (const k in worlds) worlds[k].visible = k === w;
+  rings.forEach(r => r.material.color.setHex(w === 'studio' ? 0x15161a : w === 'neon' ? 0xff2fd0 : w === 'hav' ? 0x2ef2c9 : 0xff5d8f));
+  rings.forEach(r => r.material.blending = w === 'studio' ? THREE.NormalBlending : THREE.AdditiveBlending);
+  lastFace = -1;
+}
 
 // ---------- urtavlor ----------
 const FACES = [
@@ -519,6 +600,10 @@ function frame() {
   rimA.intensity = 22 + 18 * b; halo.material.opacity = .28 + .14 * b;
   rings.forEach((r, i) => { const p = (ph + i * .5) % 1; const s = 1.25 + p * 1.6; r.scale.set(s, s * 1.15, 1); r.material.opacity = (1 - p) * (.18 + .5 * fade.puls); });
 
+  // världarnas egna rörelser
+  if (world === 'neon') { worlds.neon.userData.grid.position.z = (t * 1.2) % 1.4; }
+  if (world === 'hav') worlds.hav.children.forEach(m => { if (m.userData.ph !== undefined) m.material.opacity = .04 + .035 * (1 + Math.sin(t * .6 + m.userData.ph)); });
+  if (world === 'studio') { const k = 1 - (watch.position.y + .1) * .15; worlds.studio.userData.sh.scale.set(k, k, 1); }
   // damm som stiger
   const dp = dust.geometry.attributes.position.array, sp = dust.userData.sp;
   for (let i = 0; i < sp.length; i++) { dp[i * 3 + 1] += sp[i] * dt; if (dp[i * 3 + 1] > 5) dp[i * 3 + 1] = -5; }
@@ -605,6 +690,7 @@ window.MK = {
   dial(url, name) { if (name) D.dialName = name; if (!url) { dialImg = null; lastFace = -1; render(); return; } const im = new Image(); im.onload = () => { dialImg = im; lastFace = -1; }; im.src = url; render(); },
   pause(b) { paused = b; if (!b && !raf) { clock.getDelta(); raf = requestAnimationFrame(frame); } },
   back() { if ($('#lrem').classList.contains('on')) { remClose(); return true; } if (view === 'home') return false; go('home'); return true; },
+  world(w) { setWorld(w); },
   note(o) { if (!o || (document.activeElement && document.activeElement.closest && document.activeElement.closest('#v-lapp'))) return; NOTE = { text: String(o.text || ''), rem: Array.isArray(o.rem) ? o.rem : [] }; noteUI(); }
 };
 // ---------- lappen ----------
@@ -692,6 +778,7 @@ function drawNote(g, w, hh) {
 }
 function noteLoad() { try { const j = APP ? Hem.note() : localStorage.getItem('mk.lapp'); if (j) { const o = JSON.parse(j); NOTE = { text: String(o.text || ''), rem: Array.isArray(o.rem) ? o.rem : [] }; } } catch {} noteUI(); }
 noteLoad();
+setWorld((location.hash || '').slice(1) || 'norrsken');
 if (APP) { $('#demo').remove(); try { Hem.ready(); } catch {} }
 document.fonts.ready.then(() => {
   raf = requestAnimationFrame(frame);
