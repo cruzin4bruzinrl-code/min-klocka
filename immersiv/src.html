@@ -207,32 +207,60 @@ const dust = (() => {
 
 // ---------- klockan ----------
 const watch = new THREE.Group(); scene.add(watch);
-const metal = new THREE.MeshPhysicalMaterial({ color: 0x23272f, metalness: 1, roughness: .26, clearcoat: 1, clearcoatRoughness: .15 });
-const rubber = new THREE.MeshPhysicalMaterial({ color: 0x050608, metalness: 0, roughness: .7, envMapIntensity: .25, sheen: .6, sheenColor: new THREE.Color(0x1c3440), sheenRoughness: .6 });
-watch.add(new THREE.Mesh(new RoundedBoxGeometry(1.72, 2.02, .46, 6, .4), metal));
-const bez = new THREE.Mesh(new RoundedBoxGeometry(1.54, 1.84, .06, 5, .32), new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: .05, clearcoat: 1 }));
-bez.position.z = .22; watch.add(bez);
-const crown = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .16, 32), metal);
-crown.rotation.z = Math.PI / 2; crown.position.set(.9, .3, 0); watch.add(crown);
-const btn2 = new THREE.Mesh(new RoundedBoxGeometry(.06, .34, .12, 3, .03), metal); btn2.position.set(.875, -.22, 0); watch.add(btn2);
-for (const sgn of [1, -1]) {
-  for (let j = 0; j < 9; j++) {
-    const a = j * .2, Rr = 1.15;
-    const link = new THREE.Mesh(new RoundedBoxGeometry(1.22, .25, .15, 3, .06), rubber);
-    link.position.set(0, sgn * (1.0 + Math.sin(a) * Rr), -(1 - Math.cos(a)) * Rr - .02);
-    link.rotation.x = -sgn * a; watch.add(link);
-  }
+// Formad efter riktiga TRIACLE Arena Lite One: matt svart plasthölje, nästan fyrkantig, tunn svart ram,
+// platt glas, en liten rund knapp på högra sidan och släta silikonband med hål.
+const metal = new THREE.MeshPhysicalMaterial({ color: 0x15171b, metalness: .15, roughness: .5, clearcoat: .35, clearcoatRoughness: .5 });
+const rubber = new THREE.MeshPhysicalMaterial({ color: 0x0b0c0f, metalness: 0, roughness: .78, envMapIntensity: .3, sheen: .5, sheenColor: new THREE.Color(0x1c3440), sheenRoughness: .7 });
+// hölje med runda hörn sett framifrån (RoundedBox kan inte runda mer än halva tjockleken)
+function slab(w, h, r, d, bev) {
+  const sh = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.quadraticCurveTo(x + w, y, x + w, y + r); sh.lineTo(x + w, y + h - r); sh.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  sh.lineTo(x + r, y + h); sh.quadraticCurveTo(x, y + h, x, y + h - r); sh.lineTo(x, y + r); sh.quadraticCurveTo(x, y, x + r, y);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 6, curveSegments: 24 });
+  g.translate(0, 0, -d / 2); return g;
 }
+watch.add(new THREE.Mesh(slab(1.64, 1.94, .36, .26, .06), metal));
+const bez = new THREE.Mesh(slab(1.62, 1.92, .34, .02, 0), new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: .05, clearcoat: 1 }));
+bez.position.z = .19; watch.add(bez);
+const crown = new THREE.Mesh(new THREE.CylinderGeometry(.085, .085, .1, 32), metal);
+crown.rotation.z = Math.PI / 2; crown.position.set(.87, .05, 0); watch.add(crown);
+// banden: ett stycke silikon som går rakt ut en bit och sedan böjer bakåt runt handleden
+function strap(sgn, len, holes) {
+  const W = 1.32, T = .1, n = 60, g = new THREE.BoxGeometry(W, len, T, 1, n, 1), pos = g.attributes.position, R = 1.05, flat = .22;
+  const at = u => u < flat ? [u, 0, 0] : [flat + Math.sin((u - flat) / R) * R, -(1 - Math.cos((u - flat) / R)) * R, (u - flat) / R];
+  for (let i = 0; i < pos.count; i++) {
+    const u = pos.getY(i) + len / 2, z = pos.getZ(i), [y, zz, a] = at(u);
+    pos.setXYZ(i, pos.getX(i), sgn * (y + .98 + z * Math.sin(a)), zz + z * Math.cos(a) - .04);
+  }
+  g.computeVertexNormals(); const m = new THREE.Mesh(g, rubber); watch.add(m);
+  // hål i bandet: mörka ovaler på utsidan
+  if (holes) for (let k = 0; k < 9; k++) {
+    const u = .75 + k * .2; if (u > len - .15) break; const [y, zz, a] = at(u);
+    const hole = new THREE.Mesh(new RoundedBoxGeometry(.2, .07, .02, 2, .03), new THREE.MeshBasicMaterial({ color: 0x020203 }));
+    hole.position.set(0, sgn * (y + .98 + Math.sin(a) * .051), zz - .04 + Math.cos(a) * .051); hole.rotation.x = -sgn * a; watch.add(hole);
+  }
+  // spännet i änden av övre bandet
+  if (!holes) { const [y, zz, a] = at(len - .14);
+    const loop = new THREE.Mesh(new RoundedBoxGeometry(1.36, .18, .16, 3, .05), rubber);
+    loop.position.set(0, sgn * (y + .98), zz - .04); loop.rotation.x = -sgn * a; watch.add(loop); }
+}
+strap(1, 1.9, false); strap(-1, 2.5, true);
 // skärmen
 const SW = 512, SH = 612;
 const scr = document.createElement('canvas'); scr.width = SW; scr.height = SH;
 const sctx = scr.getContext('2d');
 const stex = new THREE.CanvasTexture(scr); stex.colorSpace = THREE.SRGBColorSpace; stex.anisotropy = 4;
-const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.44, 1.72), new THREE.MeshBasicMaterial({ map: stex, toneMapped: false }));
-screen.position.z = .252; watch.add(screen);
+const scrGeo = (() => { const w = 1.5, h = 1.8, r = .27, sh = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.quadraticCurveTo(x + w, y, x + w, y + r); sh.lineTo(x + w, y + h - r); sh.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  sh.lineTo(x + r, y + h); sh.quadraticCurveTo(x, y + h, x, y + h - r); sh.lineTo(x, y + r); sh.quadraticCurveTo(x, y, x + r, y);
+  const g = new THREE.ShapeGeometry(sh, 24), p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / w + .5, p.getY(i) / h + .5);
+  return g; })();
+const screen = new THREE.Mesh(scrGeo, new THREE.MeshBasicMaterial({ map: stex, toneMapped: false }));
+screen.position.z = .222; watch.add(screen);
 // glas med glans
 const glassM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .035, roughness: 0, metalness: 0, clearcoat: 1, envMapIntensity: 1 });
-const glassP = new THREE.Mesh(new RoundedBoxGeometry(1.5, 1.8, .02, 4, .3), glassM); glassP.position.z = .262; watch.add(glassP);
+const glassP = new THREE.Mesh(slab(1.62, 1.92, .34, .01, 0), glassM); glassP.position.z = .23; watch.add(glassP);
 
 // ljus
 scene.add(new THREE.AmbientLight(0x223344, .6));

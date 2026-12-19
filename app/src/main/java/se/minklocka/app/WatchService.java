@@ -51,7 +51,7 @@ public class WatchService extends Service {
     static final UUID CH_W = UUID.fromString("4cdabaa1-2cea-c0c1-b38d-a0481ae60a97");
     static final UUID CH_N = UUID.fromString("4cdabaa2-2cea-c0c1-b38d-a0481ae60a97");
     static final UUID CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
-    static final String PREFS = "minklocka", KEY = "nyckel", ADDR = "adress", ACTION_STOP = "se.minklocka.app.STOPPA";
+    static final String PREFS = "minklocka", KEY = "nyckel", ADDR = "adress", ACTION_STOP = "se.minklocka.app.STOPPA", ACTION_WAKE = "se.minklocka.app.VAKNA";
     static final String CHANNEL = "klocka";
     static final String WATCH_NAME = "TRIARENALI1";
 
@@ -129,6 +129,7 @@ public class WatchService extends Service {
     }
 
     private void setReady(boolean on) {
+        if (on) downSince = 0; else if (downSince == 0) downSince = SystemClock.uptimeMillis();
         ready = on;
         readyNow = on;
         Web w = web;
@@ -213,6 +214,7 @@ public class WatchService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_STOP.equals(intent.getAction())) {
             prefs().edit().putBoolean("stoppad", true).apply();   // användaren kopplade bort: starta inte av sig själv
+            cancelWake();
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -226,6 +228,10 @@ public class WatchService extends Service {
             log("Kunde inte starta i bakgrunden: " + e.getMessage());
             status = "Kunde inte starta. Ge appen lov att använda Bluetooth";
             stopSelf();
+            return START_NOT_STICKY;
+        }
+        if (intent != null && ACTION_WAKE.equals(intent.getAction()) && !running && prefs().getBoolean("stoppad", false)) {
+            stopSelf();   // användaren har kopplat bort klockan: larmet ska inte starta något
             return START_NOT_STICKY;
         }
         instance = this;
@@ -243,7 +249,10 @@ public class WatchService extends Service {
             begin();
             h.postDelayed(brightTick, 60 * 1000);
             h.postDelayed(watchdog, 30 * 1000);
+        } else {
+            h.post(this::unstick);   // väckt av larmet: kolla att kontakten inte fastnat
         }
+        wakeAlarm();
         return START_STICKY;
     }
 
@@ -494,6 +503,13 @@ public class WatchService extends Service {
                     dropQueue();
                     log("Frånkopplad (" + st + ")");
                     setStatus("Väntar på klockan");
+                    if (st == 133 || st == 129 || st == 257) {
+                        // Androids Bluetooth har krånglat: en ny kontakt från början fungerar, connect() på den gamla gör det sällan
+                        refreshCache(g);
+                        closeGatt();
+                        later(2000);
+                        return;
+                    }
                     // connect() på samma kontakt väntar tills klockan är nära igen
                     boolean again = false;
                     try {
@@ -525,13 +541,19 @@ public class WatchService extends Service {
                 BluetoothGattService s = g.getService(SVC);
                 if (s == null) {
                     log("Hittar inte klockans tjänst (" + st + ")");
-                    setStatus("Det här verkar inte vara klockan");
+                    setStatus("Ansluter om till klockan…");
+                    refreshCache(g);
+                    closeGatt();
+                    later(3000);
                     return;
                 }
                 chW = s.getCharacteristic(CH_W);
                 chN = s.getCharacteristic(CH_N);
                 if (chW == null || chN == null) {
                     log("Klockans kanaler saknas");
+                    refreshCache(g);
+                    closeGatt();
+                    later(3000);
                     return;
                 }
                 g.setCharacteristicNotification(chN, true);
@@ -596,7 +618,11 @@ public class WatchService extends Service {
     private void discover(BluetoothGatt g) {
         if (discoverStarted) return;
         discoverStarted = true;
-        if (!g.discoverServices()) log("Kunde inte läsa klockans tjänster");
+        if (!g.discoverServices()) {
+            log("Kunde inte läsa klockans tjänster");
+            closeGatt();
+            later(3000);
+        }
     }
 
     // ---------- Chip-koll: bara läsning, ändrar inget i klockan ----------
@@ -963,12 +989,56 @@ public class WatchService extends Service {
         @Override
         public void run() {
             checkAlive(false);
+            unstick();
+            wakeAlarm();
             Updater.check(WatchService.this, false);   // högst var tredje timme
             if (ready) Weather.maybe(WatchService.this);   // högst en gång i timmen
             if (ready) bgHealthMaybe();   // hälsan hämtas även när appen är stängd
             h.postDelayed(this, 30 * 1000);
         }
     };
+
+    // Har appen stått utan kontakt en minut (Android gav upp tyst, fel 133, gammal tjänstelista i telefonen)
+    // börjar den om från början i stället för att vänta för evigt på "Väntar på klockan".
+    private long downSince = 0;
+
+    void unstick() {
+        if (!running || ready) return;
+        long now = SystemClock.uptimeMillis();
+        if (downSince == 0) { downSince = now; return; }
+        if (scanning || now - downSince < 60 * 1000) return;
+        log("Ingen kontakt på " + (now - downSince) / 1000 + " s. Börjar om från början");
+        downSince = now;
+        closeGatt();
+        begin();
+    }
+
+    /** Larm var femte minut som väcker tjänsten även när telefonen sover djupt (då står vanliga timers still). */
+    private PendingIntent wakePi() {
+        return PendingIntent.getForegroundService(this, 4, new Intent(this, WatchService.class).setAction(ACTION_WAKE), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    private void cancelWake() {
+        try { getSystemService(android.app.AlarmManager.class).cancel(wakePi()); } catch (Exception ignored) { }
+    }
+
+    private void wakeAlarm() {
+        try {
+            android.app.AlarmManager am = getSystemService(android.app.AlarmManager.class);
+            am.setAndAllowWhileIdle(android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + 5 * 60 * 1000, wakePi());
+        } catch (Exception e) {
+            log("Kunde inte boka väckning: " + e.getMessage());
+        }
+    }
+
+    /** Telefonen minns klockans tjänster. Har klockan startat om kan listan vara gammal, så den rensas. */
+    private static void refreshCache(BluetoothGatt g) {
+        try {
+            java.lang.reflect.Method m = g.getClass().getMethod("refresh");
+            m.invoke(g);
+        } catch (Exception ignored) {
+        }
+    }
 
     /** Frågar klockan om batteriet om den varit tyst länge (eller direkt när soon=true). Svarar den inte, ansluts den om. */
     void checkAlive(boolean soon) {
