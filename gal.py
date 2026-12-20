@@ -83,7 +83,7 @@ def font(name, size):
     return ImageFont.truetype(p, size)
 
 
-def build_shared(D):
+def build_shared(D, share=True):
     """Som Dial.build, men resurser med samma innehåll pekar på samma data."""
     import zlib
     table = b''.join(bytes(r) for r in D.recs)
@@ -92,7 +92,7 @@ def build_shared(D):
     blobs = []; offs = []; o = 0; seen = {}
     for r in D.res:
         key = (r.hdr, r.data)
-        if key in seen: offs.append(seen[key]); continue
+        if share and key in seen: offs.append(seen[key]); continue
         b = dial.RES_MAGIC + struct.pack('<II', r.hdr, len(r.data)) + r.data; b += b'\xff' * (-len(b) % 4)
         seen[key] = o; offs.append(o); o += len(b); blobs.append(b)
     rt = dial.TAB_MAGIC + struct.pack('<I', len(D.res)) + struct.pack('<%dI' % len(offs), *offs) + D.X
@@ -209,7 +209,7 @@ class Face:
         D.h24 = struct.pack('<I', pk)
         assert len(recs) <= 75, len(recs)
         D.pad = b'\xff' * (4060 - 54 * len(recs))
-        return build_shared(D)
+        return build_shared(D, getattr(s, 'share', True))
 
     def live(s):
         """Förhandsvisning för galleriet: hela tavlan som bas, osynliga visare."""

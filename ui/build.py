@@ -32,8 +32,9 @@ for key,name,desc,c1,c2,tested in items:
     open('wrap_%s.bin'%key,'wb').write(__import__('dial').wrap(d))
 # galleriurtavlor med riktiga förloppsbågar (gfaces.py)
 import os
-if os.path.exists('gfaces.json'):
-    for m in json.load(open('gfaces.json',encoding='utf8')):
+for gj in ('gfaces.json','gtest.json'):
+    if not os.path.exists(gj): continue
+    for m in (json.load(open(gj,encoding='utf8'))[::-1] if gj=='gtest.json' else json.load(open(gj,encoding='utf8'))):
         d=open(m['key']+'.bin','rb').read(); assert len(d)<=409600
         lv=json.load(open(m['key']+'_live.json'))
         arr.insert(0,'{key:%s,name:%s,desc:%s,c1:%s,c2:%s,tested:false,lv:%s,b64:%s}'%(json.dumps(m['key']),json.dumps(m['name'],ensure_ascii=False),json.dumps(m['desc'],ensure_ascii=False),json.dumps(m['c1']),json.dumps(m['c2']),json.dumps(lv),json.dumps(base64.b64encode(d).decode())))
