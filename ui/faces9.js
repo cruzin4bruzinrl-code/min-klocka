@@ -54,4 +54,8 @@ const F9=[
  {key:'f9_fallblad',name:'Fällblad',desc:'Tiden på fyra fällbara kort, som en gammal flygplatstavla.',c1:'#f3f3ee',c2:'#111214',def:{bg:{t:'p2',id:'fallblad'},
    els:[tm(120,22,92,'pb','#f3f3ee',{lay:'stack',gap:26})]}}
 ];
-DIGITAL.unshift(...F9.map(d=>Object.assign(d,{top:1,exp:1,fresh:2,pr:1})));
+// De nya läggs till efter att presets.js gett alla andra id, så de får sina egna id och samma inställningar här.
+// (Utan id skickades de som tavla utan nummer, och klockan visade då sin egen standardtavla.)
+F9.forEach((d,i)=>{Object.assign(d,{top:1,exp:1,fresh:2,pr:1});d.def.els.forEach(e=>{if(e.k==='hands'&&e.sec!==false)e.sec=1;});
+  d.kind='d';d.id=0x86B10300+i;d.tested=false;d.live=d.def.els.some(e=>e.k==='hands'&&e.sec);d.toon=false;d.sport=false;d.ren=false;});
+DIGITAL.unshift(...F9);
