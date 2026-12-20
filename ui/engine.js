@@ -286,7 +286,7 @@ function renderDial(def,photo){
         if(!e.plain){g.strokeStyle=rgba(col,.22);g.beginPath();g.arc(sz/2,sz/2,r,0,7);g.stroke();}
         if(k&&!e.plain){g.strokeStyle=col;g.beginPath();g.arc(sz/2,sz/2,r,-Math.PI/2,-Math.PI/2+Math.PI*2*k/(n-1));g.stroke();}
         g.fillStyle=e.plain?col:'#ffffff';g.font=FONTS.pb.css(sz*(e.plain?.8:.34));g.textAlign='center';g.textBaseline='middle';g.fillText(String(k),sz/2,sz/2+1);fr.push(cv);}
-      box={x:Math.round(e.x-sz/2),y:Math.round(e.y),w:sz,h:sz};parts.push({typ:e.t,x:box.x,y:box.y,style:1,slots:n,frames:fr,sample:Math.min(n-1,6),el:i,exp:1});}
+      box={x:Math.round(e.x-sz/2),y:Math.round(e.y),w:sz,h:sz};parts.push({typ:e.t,x:box.x,y:box.y,style:e.st===undefined?1:e.st,slots:e.slots||n,frames:fr,sample:Math.min(n-1,6),el:i,exp:1});}
     else if(e.k==='weather'){const sz=Math.round(e.s||32),fr=weatherFrames(sz,e.style);box={x:Math.round(e.x-sz/2),y:Math.round(e.y),w:sz,h:sz};parts.push({typ:TY.WICON,x:box.x,y:box.y,style:1,slots:4,frames:fr,sample:1,el:i});}
     else if(e.k==='week'){const x=Math.round(e.x),y=Math.round(e.y);box={x:x-24,y:y,w:48,h:19};parts.push({t5:1,typ:3,x:x,y:y,color:Array.isArray(c)?c[0]:c,el:i});}
     else if(e.k==='ticks'){box={x:PX-20,y:PY-(e.r||112)-4,w:40,h:(e.len||9)+10};statics.unshift(()=>drawTicks(b,e));}
@@ -322,7 +322,7 @@ function liveText(q,vals){   // riktigt värde om det finns och går att visa, a
 function valueLayer(r,vals){
   const cv=mk(DW,DH),p=ctxOf(cv);
   r.parts.forEach(q=>{if(q.t5){text(p,(vals&&vals.wd)||'ONS',q.x,q.y,15,'pb',q.color,'c',1);return;}if(q.ptr||q.sample===null||TIMETY.has(q.typ))return;
-    if(q.style===1||q.key==='batt'){let k=q.sample;if(q.key==='batt'&&vals&&/^\d+$/.test(String(vals.battv)))k=Math.max(0,Math.min(6,Math.round(+vals.battv*6/100)));p.drawImage(q.frames[k],q.x,q.y);return;}
+    if(q.style===1||q.key==='batt'||q.exp){let k=q.sample;if(q.key==='batt'&&vals&&/^\d+$/.test(String(vals.battv)))k=Math.max(0,Math.min(6,Math.round(+vals.battv*6/100)));p.drawImage(q.frames[k],q.x,q.y);return;}
     const gl=[...liveText(q,vals)].map(ch=>ch==='.'?q.frames[10]:q.frames[+ch]),tw=gl.reduce((a,g)=>a+g.width,0);let x=Math.round(q.x-tw/2);
     gl.forEach(g=>{const tc=mk(g.width,g.height),c=ctxOf(tc);c.drawImage(g,0,0);c.globalCompositeOperation='source-in';c.fillStyle=q.color;c.fillRect(0,0,tc.width,tc.height);p.drawImage(tc,x,q.y);x+=g.width;});
     if(q.unit){const u=r.parts.find(z=>z.typ===TY.UNIT&&z.el===q.el);if(u)p.drawImage(u.frames[0],x,q.y);}

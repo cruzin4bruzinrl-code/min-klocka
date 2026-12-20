@@ -1462,7 +1462,7 @@ function renderDial(def,photo){
         if(!e.plain){g.strokeStyle=rgba(col,.22);g.beginPath();g.arc(sz/2,sz/2,r,0,7);g.stroke();}
         if(k&&!e.plain){g.strokeStyle=col;g.beginPath();g.arc(sz/2,sz/2,r,-Math.PI/2,-Math.PI/2+Math.PI*2*k/(n-1));g.stroke();}
         g.fillStyle=e.plain?col:'#ffffff';g.font=FONTS.pb.css(sz*(e.plain?.8:.34));g.textAlign='center';g.textBaseline='middle';g.fillText(String(k),sz/2,sz/2+1);fr.push(cv);}
-      box={x:Math.round(e.x-sz/2),y:Math.round(e.y),w:sz,h:sz};parts.push({typ:e.t,x:box.x,y:box.y,style:1,slots:n,frames:fr,sample:Math.min(n-1,6),el:i,exp:1});}
+      box={x:Math.round(e.x-sz/2),y:Math.round(e.y),w:sz,h:sz};parts.push({typ:e.t,x:box.x,y:box.y,style:e.st===undefined?1:e.st,slots:e.slots||n,frames:fr,sample:Math.min(n-1,6),el:i,exp:1});}
     else if(e.k==='weather'){const sz=Math.round(e.s||32),fr=weatherFrames(sz,e.style);box={x:Math.round(e.x-sz/2),y:Math.round(e.y),w:sz,h:sz};parts.push({typ:TY.WICON,x:box.x,y:box.y,style:1,slots:4,frames:fr,sample:1,el:i});}
     else if(e.k==='week'){const x=Math.round(e.x),y=Math.round(e.y);box={x:x-24,y:y,w:48,h:19};parts.push({t5:1,typ:3,x:x,y:y,color:Array.isArray(c)?c[0]:c,el:i});}
     else if(e.k==='ticks'){box={x:PX-20,y:PY-(e.r||112)-4,w:40,h:(e.len||9)+10};statics.unshift(()=>drawTicks(b,e));}
@@ -1498,7 +1498,7 @@ function liveText(q,vals){   // riktigt värde om det finns och går att visa, a
 function valueLayer(r,vals){
   const cv=mk(DW,DH),p=ctxOf(cv);
   r.parts.forEach(q=>{if(q.t5){text(p,(vals&&vals.wd)||'ONS',q.x,q.y,15,'pb',q.color,'c',1);return;}if(q.ptr||q.sample===null||TIMETY.has(q.typ))return;
-    if(q.style===1||q.key==='batt'){let k=q.sample;if(q.key==='batt'&&vals&&/^\d+$/.test(String(vals.battv)))k=Math.max(0,Math.min(6,Math.round(+vals.battv*6/100)));p.drawImage(q.frames[k],q.x,q.y);return;}
+    if(q.style===1||q.key==='batt'||q.exp){let k=q.sample;if(q.key==='batt'&&vals&&/^\d+$/.test(String(vals.battv)))k=Math.max(0,Math.min(6,Math.round(+vals.battv*6/100)));p.drawImage(q.frames[k],q.x,q.y);return;}
     const gl=[...liveText(q,vals)].map(ch=>ch==='.'?q.frames[10]:q.frames[+ch]),tw=gl.reduce((a,g)=>a+g.width,0);let x=Math.round(q.x-tw/2);
     gl.forEach(g=>{const tc=mk(g.width,g.height),c=ctxOf(tc);c.drawImage(g,0,0);c.globalCompositeOperation='source-in';c.fillStyle=q.color;c.fillRect(0,0,tc.width,tc.height);p.drawImage(tc,x,q.y);x+=g.width;});
     if(q.unit){const u=r.parts.find(z=>z.typ===TY.UNIT&&z.el===q.el);if(u)p.drawImage(u.frames[0],x,q.y);}
@@ -3584,6 +3584,13 @@ SETS.forEach(([n,ts])=>{P2BG['prov_'+n]=c=>{c.fillStyle='#07090d';c.fillRect(0,0
     ts.forEach((t,i)=>{const x=40+(i%3)*80,y=18+Math.floor(i/3)*90;rr(c,x-36,y-6,72,80,12,'#10151c');c.fillStyle='#8fa3b8';c.fillText('typ '+t,x,y+70);});};
   out.push({key:'prov_'+n,name:'Prov '+n+': typ '+ts[0]+'–'+ts[8],desc:'Nio provrutor för typerna '+ts.join(', ')+'. Fota klockan och skicka bilden.',c1:'#39ff88',c2:'#07090d',
     def:{bg:{t:'p2',id:'prov_'+n},els:ts.map((t,i)=>({k:'probe',t,x:40+(i%3)*80,y:18+Math.floor(i/3)*90,s:26,n:10,plain:1,c:COLS[i]}))}});});
+// Omgång 3: inga egna typer svarade. Nu provas sifferfältens egna typer som bildserier, med olika stil och antal bilder.
+const VT=[1,17,13,7,9,48,5,3,11];
+[['E','stil 1, 10 bilder',1,10],['F','stil 3, 10 bilder',3,10],['G','stil 1, 11 bilder',1,11],['H','stil 0, 10 bilder',0,10]].forEach(([n,lab,st,cnt])=>{
+  P2BG['prov_'+n]=c=>{c.fillStyle='#07090d';c.fillRect(0,0,240,286);c.font='700 11px PoppinsApp';c.textAlign='center';
+    VT.forEach((t,i)=>{const x=40+(i%3)*80,y=18+Math.floor(i/3)*90;rr(c,x-36,y-6,72,80,12,'#10151c');c.fillStyle='#8fa3b8';c.fillText('typ '+t,x,y+70);});};
+  out.push({key:'prov_'+n,name:'Prov '+n+': '+lab,desc:'Sifferfältens typer (1 batteri, 17 steg, 13 puls, 7 kcal, 9 km, 48, 5 dag, 3, 11) som bildserier med '+lab+'.',c1:'#39ff88',c2:'#07090d',
+    def:{bg:{t:'p2',id:'prov_'+n},els:VT.map((t,i)=>({k:'probe',t,x:40+(i%3)*80,y:18+Math.floor(i/3)*90,s:26,n:cnt,plain:1,st,c:COLS[i]}))}});});
 out.push({key:'prov_alla',name:'Prov A: typ 2–18',desc:'Nio provringar, en för varje okänd typ. Skicka och fota klockan. Siffran i varje ring visar vilken bild klockan valde.',
   c1:'#39ff88',c2:'#07090d',def:{bg:{t:'p2',id:'prov_alla'},els:TYPES.map((t,i)=>({k:'probe',t,x:40+(i%3)*80,y:18+Math.floor(i/3)*90,s:26,n:10,plain:1,c:['#39ff88','#ffb020','#2ef2ff','#ff5d8f','#b48cff','#c6ff3d','#ff8a3c','#5aa9ff','#ffd23f'][i]}))}});
 TYPES.forEach(t=>{P2BG['prov_'+t]=c=>{c.fillStyle='#07090d';c.fillRect(0,0,240,286);c.font='700 16px PoppinsApp';c.fillStyle='#8fa3b8';c.textAlign='center';c.fillText('TYP '+t,120,274);};
@@ -4147,7 +4154,7 @@ $('edSend').addEventListener('click',async()=>{if(!ed||busy)return;const rec=edS
   cat='m';closeEditor();renderGrid();pickDial('m:'+rec.id,true);$('btnSend').click();});
 
 // ================= favoriter, provresultat, delning, verktyg och annat runt omkring =================
-const APPV=102;
+const APPV=103;
 const FAVLS='minklocka.fav.v1', RESLS='minklocka.resultat.v1', PLLS='minklocka.plats.v1', CNTLS='minklocka.nedrakning.v1', SELLS='minklocka.vald.v1';
 function lsGet(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==null?def:v;}catch(e){return def;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
