@@ -30,9 +30,16 @@ for key,name,desc,c1,c2,tested in items:
     lv={'base':du(key+'_base.png','JPEG'),'h':[du(key+'_h.png')]+m['h'],'m':[du(key+'_m.png')]+m['m'],'s':[du(key+'_s.png')]+m['s'],'hub':[du(key+'_hub.png')]+m['hub'],'c':m['c']}
     arr.append('{key:%s,name:%s,desc:%s,c1:%s,c2:%s,tested:%s,lv:%s,b64:%s}'%(json.dumps(key),json.dumps(name,ensure_ascii=False),json.dumps(desc,ensure_ascii=False),json.dumps(c1),json.dumps(c2),'true' if tested else 'false',json.dumps(lv),json.dumps(base64.b64encode(d).decode())))
     open('wrap_%s.bin'%key,'wb').write(__import__('dial').wrap(d))
+# galleriurtavlor med riktiga förloppsbågar (gfaces.py)
+import os
+if os.path.exists('gfaces.json'):
+    for m in json.load(open('gfaces.json',encoding='utf8')):
+        d=open(m['key']+'.bin','rb').read(); assert len(d)<=409600
+        lv=json.load(open(m['key']+'_live.json'))
+        arr.insert(0,'{key:%s,name:%s,desc:%s,c1:%s,c2:%s,tested:false,lv:%s,b64:%s}'%(json.dumps(m['key']),json.dumps(m['name'],ensure_ascii=False),json.dumps(m['desc'],ensure_ascii=False),json.dumps(m['c1']),json.dumps(m['c2']),json.dumps(lv),json.dumps(base64.b64encode(d).decode())))
 fonts=open('ui/fonts.css',encoding='utf8').read().replace("'PoppinsApp';font-weight:500","'PoppinsApp';font-weight:500")
 R=lambda n: open('ui/'+n,encoding='utf8').read()
-for k,v in (('/*NG*/',R('ng.css')+R('themes.css')),('/*FONTS*/',fonts),('/*CORE_A*/',A),('/*DIALS*/',','.join(a for a in arr if a.startswith('{key:"ringar"'))),('/*CORE_B*/',B),('/*CORE_C*/',C),('/*ENGINE*/',R('engine.js')+R('toons.js')+R('extras.js')+R('extras2.js')+R('extras3.js')+R('premium.js')+R('premium2.js')+R('photos.js')+R('qr.js')),('/*PRESETS*/',R('presets.js')+R('faces9.js')+R('faces50.js')+R('probes.js')),('/*GALLERY*/',R('gallery.js')),('/*EDITOR*/',R('editor.js')),('/*FEATURES*/',R('features.js')+R('health.js')+R('settings.js')+R('tools.js')+R('ng.js')+R('native.js'))):
+for k,v in (('/*NG*/',R('ng.css')+R('themes.css')),('/*FONTS*/',fonts),('/*CORE_A*/',A),('/*DIALS*/',','.join(a for a in arr if a.startswith('{key:"ringar"') or a.startswith('{key:"g_'))),('/*CORE_B*/',B),('/*CORE_C*/',C),('/*ENGINE*/',R('engine.js')+R('toons.js')+R('extras.js')+R('extras2.js')+R('extras3.js')+R('premium.js')+R('premium2.js')+R('photos.js')+R('qr.js')),('/*PRESETS*/',R('presets.js')+R('faces9.js')+R('faces50.js')+R('probes.js')),('/*GALLERY*/',R('gallery.js')),('/*EDITOR*/',R('editor.js')),('/*FEATURES*/',R('features.js')+R('health.js')+R('settings.js')+R('tools.js')+R('ng.js')+R('native.js'))):
     assert t.count(k)==1,k; t=t.replace(k,v)
 open('index_v18.html','w',encoding='utf8').write(t); print('html',len(t),'| analoga',len(arr))
 import os,shutil

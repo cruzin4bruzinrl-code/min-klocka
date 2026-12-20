@@ -1,0 +1,16 @@
+[
+{
+"key": "g_aktivitet",
+"name": "Aktivitet",
+"desc": "Tre ringar som fylls på riktigt: steg, kcal och puls. Stor tid och batteristapel.",
+"c1": "#ff9f0a",
+"c2": "#30d158"
+},
+{
+"key": "g_tempo",
+"name": "Tempomätare",
+"desc": "En stor bågmätare för stegen överst, med tid i mitten. Kcal och puls som staplar.",
+"c1": "#64d2ff",
+"c2": "#5e5ce6"
+}
+]
