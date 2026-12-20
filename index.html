@@ -3427,7 +3427,11 @@ const F9=[
  {key:'f9_fallblad',name:'Fällblad',desc:'Tiden på fyra fällbara kort, som en gammal flygplatstavla.',c1:'#f3f3ee',c2:'#111214',def:{bg:{t:'p2',id:'fallblad'},
    els:[tm(120,22,92,'pb','#f3f3ee',{lay:'stack',gap:26})]}}
 ];
-DIGITAL.unshift(...F9.map(d=>Object.assign(d,{top:1,exp:1,fresh:2,pr:1})));
+// De nya läggs till efter att presets.js gett alla andra id, så de får sina egna id och samma inställningar här.
+// (Utan id skickades de som tavla utan nummer, och klockan visade då sin egen standardtavla.)
+F9.forEach((d,i)=>{Object.assign(d,{top:1,exp:1,fresh:2,pr:1});d.def.els.forEach(e=>{if(e.k==='hands'&&e.sec!==false)e.sec=1;});
+  d.kind='d';d.id=0x86B10300+i;d.tested=false;d.live=d.def.els.some(e=>e.k==='hands'&&e.sec);d.toon=false;d.sport=false;d.ren=false;});
+DIGITAL.unshift(...F9);
 
 
 // ================= gränssnitt =================
@@ -3982,7 +3986,7 @@ $('edSend').addEventListener('click',async()=>{if(!ed||busy)return;const rec=edS
   cat='m';closeEditor();renderGrid();pickDial('m:'+rec.id,true);$('btnSend').click();});
 
 // ================= favoriter, provresultat, delning, verktyg och annat runt omkring =================
-const APPV=97;
+const APPV=98;
 const FAVLS='minklocka.fav.v1', RESLS='minklocka.resultat.v1', PLLS='minklocka.plats.v1', CNTLS='minklocka.nedrakning.v1', SELLS='minklocka.vald.v1';
 function lsGet(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==null?def:v;}catch(e){return def;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
