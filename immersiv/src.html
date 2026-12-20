@@ -145,15 +145,15 @@ body.away #back{opacity:1;pointer-events:auto}
 #lappBtn small{font-weight:600;color:rgba(255,243,196,.72);overflow:hidden;text-overflow:ellipsis;max-width:46vw}
 body.away #lappBtn{opacity:0;pointer-events:none}
 #hint{bottom:calc(env(safe-area-inset-bottom) + 14px)}
-.lv{padding-top:70px;max-height:66vh;display:flex;flex-direction:column}
+.lv{top:36%;padding-top:44px;display:flex;flex-direction:column}   /* inte vh: i appens WebView blir vh fel och allt under rubriken hamnade utanför skärmen */
 .lv .k{color:#ffd84a}
 #lrows{flex:1;min-height:0;overflow:auto;touch-action:pan-y;margin:10px -4px 0;padding:0 4px;-webkit-mask:linear-gradient(#000 85%,transparent)}
-.lr{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);transition:opacity .35s,transform .35s}
+.lr{display:flex;align-items:center;gap:10px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.08);transition:opacity .35s,transform .35s}
 .lr.done{opacity:0;transform:translateX(40px)}
 .lr.done .lt{text-decoration:line-through}
 .lc{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,216,74,.7);display:grid;place-items:center;color:transparent;font-size:15px;font-weight:800}
 .lr.done .lc{background:#ffd84a;color:#2a1f00}
-.lt{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:500 19px Manrope,sans-serif;padding:8px 0;outline:none}
+.lt{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:500 17px Manrope,sans-serif;padding:8px 0;outline:none}
 .lt:focus{border-bottom:1px solid #ffd84a}
 .lb{flex:none;padding:7px 11px;border-radius:99px;background:var(--glass);border:1px solid var(--edge);font-size:13px;font-weight:700;white-space:nowrap}
 .lb.on{background:rgba(255,216,74,.18);border-color:rgba(255,216,74,.55);color:#ffe58a}
@@ -502,7 +502,7 @@ const V = {
   steg:   { p: [3.4, 1.4, 6.6], l: [0, -.6, -.6], wr: [-.2, -.5, 0], wp: [0, 1.5, -.5] },
   batt:   { p: [.6, .2, 5.6], l: [1, 0, 0], wr: [0, -.45, 0], wp: [-.4, .1, 0] },
   tavlor: { p: [0, .2, 7.4], l: [0, -.2, 0], wr: [.1, 0, 0], wp: [0, 1.55, -1.2] },
-  lapp:   { p: [0, .2, 7.6], l: [0, -.3, 0], wr: [.08, -.12, 0], wp: [0, 2.15, -1.6] }
+  lapp:   { p: [0, .2, 7.6], l: [0, -.3, 0], wr: [.08, -.12, 0], wp: [0, 2.5, -2.2] }
 };
 let view = 'home', tw = null;
 const camP = new THREE.Vector3(...V.home.p), camL = new THREE.Vector3(...V.home.l);
