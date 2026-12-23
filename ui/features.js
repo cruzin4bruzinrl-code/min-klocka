@@ -1,5 +1,5 @@
 // ================= favoriter, provresultat, delning, verktyg och annat runt omkring =================
-const APPV=107;
+const APPV=108;
 const FAVLS='minklocka.fav.v1', RESLS='minklocka.resultat.v1', PLLS='minklocka.plats.v1', CNTLS='minklocka.nedrakning.v1', SELLS='minklocka.vald.v1';
 function lsGet(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==null?def:v;}catch(e){return def;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
@@ -61,13 +61,8 @@ async function watchAlive(){
 }
 async function sendFlow(){
   if(busy||!cur)return;const d=cur,st=statusOf(d),quick=!!window.__quick;
-  if(!quick&&d.exp&&st!=='ok'){
-    const a=await sheet(d.name+' är ett experiment','Den innehåller något klockan aldrig har ritat förut. I värsta fall hänger sig klockan, som med Vinyl.\n\nHa laddaren nära. Sidan försöker själv byta tillbaka till en inbyggd urtavla om klockan slutar svara.',[['Avbryt',''],['Skicka ändå','go','soft glass bad']]);
-    if(a!=='go')return;
-  }else if(!quick&&st==='svart'){
-    const a=await sheet(d.name+' gjorde skärmen svart','Du har tidigare svarat att skärmen blev svart av den här urtavlan.',[['Avbryt',''],['Skicka ändå','go','soft glass bad']]);
-    if(a!=='go')return;
-  }
+  // Det finns med flit inget "skicka ändå". Vakten (vakt.js) testar dessutom själva filen i sendCurrent.
+  if(st==='svart'||st==='fel'){await sheet(d.name+' är spärrad','Du har svarat att den '+(st==='svart'?'gjorde skärmen svart':'såg fel ut')+' på klockan. Den skickas inte igen.',[['Okej','']]);return;}
   const ok=await sendCurrent();
   if(!ok||quick||d.kind==='f'||(st==='ok'&&!d.exp))return;
   $('stProg').textContent='Väntar på att klockan visar '+d.name+'…';

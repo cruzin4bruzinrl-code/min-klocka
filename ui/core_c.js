@@ -38,6 +38,6 @@ async function writeRaw(bytes){
     }
   }
 }
-async function send(cmd,key,data){await writeRaw(buildFrame(cmd,key,data||[],seq++));}
+async function send(cmd,key,data){vaktCmd(cmd,key,data);await writeRaw(buildFrame(cmd,key,data||[],seq++));}
 async function ask(cmd,key,data,rcmd,rkey,ms){const p=waitFor(rcmd,rkey,ms||5000);await send(cmd,key,data);return p;}
 

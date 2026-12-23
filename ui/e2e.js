@@ -53,6 +53,7 @@ function fake(){
   window.__drop=()=>dev.gatt.disconnect();
   try{if(!localStorage.getItem('minklocka.nyckel.v1')&&!window.__nokey)localStorage.setItem('minklocka.nyckel.v1','ba20001200b7ef01830001000da1a2a3a4a5a6b1b2b3b4b5b600');}catch(e){}
   if(window.__quick===undefined)window.__quick=true;
+  if(!window.__lock)setInterval(()=>{try{localStorage.setItem(VAKTLS,JSON.stringify({[vaktKey()]:1}));}catch(e){}},100);   // låset provas för sig i e2e_vakt.js
   Object.defineProperty(navigator,'bluetooth',{value:{async requestDevice(){await new Promise(r=>setTimeout(r,700));return dev;},async getDevices(){return window.__known?[dev]:[];}},configurable:true});
 }
 (async()=>{

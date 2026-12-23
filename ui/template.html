@@ -1028,6 +1028,7 @@ async function sendCurrent(){
   const name=cur.name;
   try{
     const dial=await dialBytes();if(!dial)throw new Error('Ingen urtavla är vald');
+    await vaktGuard(name,dial);vaktPass=true;
     const file=wrapDial(dial);const total=file.length;window.__lastSent=file;
     log('Skickar '+name+': '+dial.length+' byte ('+total+' med hölje)');$('stProg').textContent='Förbereder klockan…';
     // Anmäl urtavlan
@@ -1060,7 +1061,7 @@ async function sendCurrent(){
     await readInfo();
   }catch(e){log('FEL: '+e.message,'bad');watchState('');$('stProg').textContent='Det gick inte. Se loggen.';toast('Överföringen misslyckades',true);}
   setTimeout(()=>{if(!busy){ring(0);}},1600);
-  busy=false;$('btnSend').disabled=!connected;return sentOk;
+  vaktPass=false;busy=false;$('btnSend').disabled=!connected;return sentOk;
 }
 $('btnSend').addEventListener('click',()=>sendFlow());
 

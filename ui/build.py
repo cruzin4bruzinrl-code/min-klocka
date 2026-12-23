@@ -2,11 +2,10 @@ import re,base64,io,json
 from PIL import Image
 t=open('ui/template.html',encoding='utf8').read()
 R0=lambda n: open('ui/'+n,encoding='utf8').read()
-A,B,C=R0('core_a.js'),R0('core_b.js'),R0('core_c.js')
+A,B,C=R0('core_a.js'),R0('core_b.js'),R0('core_c.js')+R0('vakt.js')
 assert 'function wrapDial' in A and 'function helloFrame' in A and 'function log(' in B and 'async function ask' in C
 def ff(p): return Image.open(p).convert('RGB').crop((20,20,500,592)).resize((240,286),Image.LANCZOS)
 items=[
- ('ringar','Prov: Ringar','Provurtavla med riktiga förloppsringar: yttre ringen och vänstra bågen fylls med steg, mittringen och högra bågen med kcal, inre ringen med puls. Vänstra siffrorna visar steg.','#ff8a5c','#ffd23c',False),
  ('kontur','Kontur','Analog och mörk, med batteriring i färg.','#3ceb6e','#ff963c',True),
  ('minimal','Minimal','Analog och ljus, med lila batteriring.','#a469ff','#f05432',True),
  ('klassisk','Klassisk','Analog i marinblått och guld.','#d6ae60','#4668c8',False),
@@ -32,7 +31,7 @@ for key,name,desc,c1,c2,tested in items:
     open('wrap_%s.bin'%key,'wb').write(__import__('dial').wrap(d))
 # galleriurtavlor med riktiga förloppsbågar (gfaces.py)
 import os
-for gj in ('gfaces.json','gtest.json'):
+for gj in ():   # avstängt: galleriformatet dödade en klocka 2026-12-20, se ui/vakt.js
     if not os.path.exists(gj): continue
     for m in (json.load(open(gj,encoding='utf8'))[::-1] if gj=='gtest.json' else json.load(open(gj,encoding='utf8'))):
         d=open(m['key']+'.bin','rb').read(); assert len(d)<=409600
@@ -40,7 +39,7 @@ for gj in ('gfaces.json','gtest.json'):
         arr.insert(0,'{key:%s,name:%s,desc:%s,c1:%s,c2:%s,tested:false,lv:%s,b64:%s}'%(json.dumps(m['key']),json.dumps(m['name'],ensure_ascii=False),json.dumps(m['desc'],ensure_ascii=False),json.dumps(m['c1']),json.dumps(m['c2']),json.dumps(lv),json.dumps(base64.b64encode(d).decode())))
 fonts=open('ui/fonts.css',encoding='utf8').read().replace("'PoppinsApp';font-weight:500","'PoppinsApp';font-weight:500")
 R=lambda n: open('ui/'+n,encoding='utf8').read()
-for k,v in (('/*NG*/',R('ng.css')+R('themes.css')),('/*FONTS*/',fonts),('/*CORE_A*/',A),('/*DIALS*/',','.join(a for a in arr if a.startswith('{key:"ringar"') or a.startswith('{key:"g_'))),('/*CORE_B*/',B),('/*CORE_C*/',C),('/*ENGINE*/',R('engine.js')+R('toons.js')+R('extras.js')+R('extras2.js')+R('extras3.js')+R('premium.js')+R('premium2.js')+R('photos.js')+R('qr.js')),('/*PRESETS*/',R('presets.js')+R('faces9.js')+R('faces50.js')+R('probes.js')),('/*GALLERY*/',R('gallery.js')),('/*EDITOR*/',R('editor.js')),('/*FEATURES*/',R('features.js')+R('health.js')+R('settings.js')+R('tools.js')+R('ng.js')+R('native.js'))):
+for k,v in (('/*NG*/',R('ng.css')+R('themes.css')),('/*FONTS*/',fonts),('/*CORE_A*/',A),('/*DIALS*/',''),('/*CORE_B*/',B),('/*CORE_C*/',C),('/*ENGINE*/',R('engine.js')+R('toons.js')+R('extras.js')+R('extras2.js')+R('extras3.js')+R('premium.js')+R('premium2.js')+R('photos.js')+R('qr.js')),('/*PRESETS*/',R('presets.js')+R('faces9.js')+R('faces50.js')),('/*GALLERY*/',R('gallery.js')),('/*EDITOR*/',R('editor.js')),('/*FEATURES*/',R('features.js')+R('health.js')+R('settings.js')+R('tools.js')+R('ng.js')+R('native.js'))):
     assert t.count(k)==1,k; t=t.replace(k,v)
 open('index_v18.html','w',encoding='utf8').write(t); print('html',len(t),'| analoga',len(arr))
 import os,shutil
